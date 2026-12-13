@@ -168,13 +168,24 @@ export async function requireCustomer(event) {
     throw err;
   }
 
+  // Keep the user-scoped client for normal customer operations.
   const supabase = createUserClient(auth.token, auth.keyName);
 
-  let { data: customer, error: custError } = await supabase
+  // Use the privileged client only for the verified user's profile lookup.
+  const profileClient = createPrivilegedClient();
+
+  let { data: customer, error: custError } = await profileClient
     .from("customers")
     .select("id, auth_user_id, full_name, email, phone, default_address_id, created_at, updated_at")
     .eq("auth_user_id", auth.userClaims.id)
     .maybeSingle();
+
+  if (custError) {
+    console.error("Customer profile lookup failed:", custError.message);
+    const err = new Error("Unable to load customer profile.");
+    err.statusCode = 500;
+    throw err;
+  }
 
   if (custError) {
     const err = new Error("Unable to load customer profile.");
@@ -184,18 +195,25 @@ export async function requireCustomer(event) {
 
   if (!customer) {
     const meta = auth.userClaims.userMetadata || {};
-    const { data: created, error: insertErr } = await supabase
+    const { data: created, error: insertErr } = await profileClient
       .from("customers")
-      .insert({
-        auth_user_id: auth.userClaims.id,
-        full_name: sanitizeText(meta.full_name || auth.userClaims.email || "Premarash Customer", 140),
-        email: sanitizeText(auth.userClaims.email || "", 180).toLowerCase(),
-        phone: sanitizeText(meta.phone || "", 20)
-      })
+      .upsert(
+        {
+          auth_user_id: auth.userClaims.id,
+          full_name: sanitizeText(
+            meta.full_name || auth.userClaims.email || "Premarash Customer",
+            140
+          ),
+          email: sanitizeText(auth.userClaims.email || "", 180).toLowerCase(),
+          phone: sanitizeText(meta.phone || "", 20) || null
+        },
+        { onConflict: "auth_user_id" }
+      )
       .select("id, auth_user_id, full_name, email, phone, default_address_id, created_at, updated_at")
       .single();
 
     if (insertErr) {
+      console.error("Customer profile initialization failed:", insertErr.message);
       const err = new Error("Unable to initialize customer profile.");
       err.statusCode = 500;
       throw err;
