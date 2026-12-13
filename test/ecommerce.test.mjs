@@ -180,7 +180,6 @@ const db = {
 
 let seqCounter = 1;
 const tokenToSub = new Map([[adminJwt, "admin-uid-1"]]);
-let requireEmailVerificationNext = false;
 
 function matchesFilters(row, searchParams) {
   for (const [k, rawVal] of searchParams.entries()) {
@@ -236,7 +235,35 @@ globalThis.fetch = async (input, init = {}) => {
     return respond(200, { keys: [publicJwk] });
   }
 
-  // Supabase Auth Signup
+  // Supabase Admin createUser (instant email-confirmed registration)
+  if (urlObj.pathname === "/auth/v1/admin/users" && method === "POST") {
+    if (hdrs.apikey !== SECRET_KEY || hdrs.authorization !== `Bearer ${SECRET_KEY}`) {
+      return respond(403, { error: "not_admin", message: "User not allowed" });
+    }
+    const body = JSON.parse(init.body || "{}");
+    const email = String(body.email || "").toLowerCase();
+    if (db.authUsers.some((u) => u.email === email)) {
+      return respond(422, { msg: "A user with this email address has already been registered", error_code: "email_exists" });
+    }
+    const id = `cust-uid-${seqCounter++}`;
+    const meta = body.user_metadata || {};
+    const user = {
+      id,
+      email,
+      password: body.password,
+      email_confirmed_at: body.email_confirm ? new Date().toISOString() : null,
+      user_metadata: meta
+    };
+    db.authUsers.push(user);
+    return respond(200, {
+      id,
+      email,
+      email_confirmed_at: user.email_confirmed_at,
+      user_metadata: meta
+    });
+  }
+
+  // Supabase Auth Signup (requires email verification if caller hits /signup directly when confirmation enabled)
   if (urlObj.pathname === "/auth/v1/signup") {
     const body = JSON.parse(init.body || "{}");
     const email = String(body.email || "").toLowerCase();
@@ -247,21 +274,7 @@ globalThis.fetch = async (input, init = {}) => {
     const meta = body.data || {};
     const user = { id, email, password: body.password, user_metadata: meta };
     db.authUsers.push(user);
-
-    if (requireEmailVerificationNext) {
-      requireEmailVerificationNext = false;
-      return respond(200, { user: { id, email, user_metadata: meta }, session: null });
-    }
-
-    const access_token = await mintJwt({ sub: id, email, meta });
-    tokenToSub.set(access_token, id);
-    return respond(200, {
-      access_token,
-      refresh_token: `refresh-${id}`,
-      expires_in: 3600,
-      user: { id, email, user_metadata: meta },
-      session: { access_token, refresh_token: `refresh-${id}`, expires_in: 3600 }
-    });
+    return respond(200, { user: { id, email, user_metadata: meta }, session: null });
   }
 
   // Supabase Auth Token (password or refresh_token)
@@ -533,28 +546,98 @@ assert.equal(catBody.products.length, 4);
 assert.equal(catBody.products.find((p) => p.id === "prod-1").stock_quantity, 3);
 assert.equal(catBody.products.some((p) => p.id === "prod-5"), false);
 
-// 2. Customer signup validations + verification pending + live customer A & B
+// 2. Customer signup validations + instant session (no email verification) + duplicate prevention
+const shortNameSignup = await customerAuth({
+  httpMethod: "POST",
+  headers: {},
+  body: JSON.stringify({ action: "signup", full_name: " A ", email: "ananya@premarash.test", password: "Password1!", confirm_password: "Password1!" })
+});
+assert.equal(shortNameSignup.statusCode, 400);
+assert.equal(JSON.parse(shortNameSignup.body).field, "full_name");
+
+const badEmailSignup = await customerAuth({
+  httpMethod: "POST",
+  headers: {},
+  body: JSON.stringify({ action: "signup", full_name: "Ananya", email: "not-an-email", password: "Password1!", confirm_password: "Password1!" })
+});
+assert.equal(badEmailSignup.statusCode, 400);
+assert.equal(JSON.parse(badEmailSignup.body).field, "email");
+
+for (const weakPwd of ["short1!", "lowercase1!", "UPPERCASE1!", "NoDigits!!", "NoSpecial123"]) {
+  const weakRes = await customerAuth({
+    httpMethod: "POST",
+    headers: {},
+    body: JSON.stringify({ action: "signup", full_name: "Ananya", email: "weak@premarash.test", password: weakPwd, confirm_password: weakPwd })
+  });
+  assert.equal(weakRes.statusCode, 400, `Weak password "${weakPwd}" must fail`);
+  assert.equal(JSON.parse(weakRes.body).field, "password");
+  assert.equal(weakRes.body.includes(weakPwd), false, "Error response must never expose password");
+}
+
+const mismatchPwdSignup = await customerAuth({
+  httpMethod: "POST",
+  headers: {},
+  body: JSON.stringify({ action: "signup", full_name: "Ananya", email: "mismatch@premarash.test", password: "Password1!", confirm_password: "Password2!" })
+});
+assert.equal(mismatchPwdSignup.statusCode, 400);
+assert.equal(JSON.parse(mismatchPwdSignup.body).field, "confirm_password");
+
 const badPhoneSignup = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "signup", full_name: "Ananya", email: "bad@premarash.test", phone: "12345", password: "Password123" })
+  body: JSON.stringify({ action: "signup", full_name: "Ananya", email: "bad@premarash.test", phone: "12345", password: "Password1!", confirm_password: "Password1!" })
 });
 assert.equal(badPhoneSignup.statusCode, 400);
+assert.equal(JSON.parse(badPhoneSignup.body).field, "phone");
 
-requireEmailVerificationNext = true;
-const verifySignup = await customerAuth({
+// Instant registration without phone & without email verification, trimming whitespace
+const instantNoPhone = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "signup", full_name: "Meera Kapoor", email: "meera@premarash.test", phone: "9876543210", password: "Password123" })
+  body: JSON.stringify({
+    action: "signup",
+    full_name: "  Meera Kapoor  ",
+    email: "  Meera@Premarash.Test  ",
+    password: "Password1!",
+    confirm_password: "Password1!"
+  })
 });
-assert.equal(verifySignup.statusCode, 201);
-assert.equal(JSON.parse(verifySignup.body).requires_verification, true);
+assert.equal(instantNoPhone.statusCode, 201);
+const meeraBody = JSON.parse(instantNoPhone.body);
+assert.equal(meeraBody.requires_verification, false);
+assert.equal(meeraBody.message, "Account created successfully! Welcome to PREMARASH.");
+assert.ok(meeraBody.access_token);
+assert.equal(meeraBody.customer.full_name, "Meera Kapoor");
+assert.equal(meeraBody.customer.email, "meera@premarash.test");
 assert.equal(db.customers.length, 1);
+
+// Verify newly registered user can immediately access authenticated endpoints (no verification needed)
+const meeraSessionCheck = await customerAuth({
+  httpMethod: "GET",
+  headers: { authorization: `Bearer ${meeraBody.access_token}` }
+});
+assert.equal(meeraSessionCheck.statusCode, 200);
+assert.equal(JSON.parse(meeraSessionCheck.body).authenticated, true);
+
+// Duplicate email prevention (case-insensitive / trimmed)
+const dupEmailRes = await customerAuth({
+  httpMethod: "POST",
+  headers: {},
+  body: JSON.stringify({
+    action: "signup",
+    full_name: "Meera Duplicate",
+    email: "MEERA@premarash.test ",
+    password: "Password1!",
+    confirm_password: "Password1!"
+  })
+});
+assert.equal(dupEmailRes.statusCode, 409);
+assert.equal(JSON.parse(dupEmailRes.body).field, "email");
 
 const signupA = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "signup", full_name: "Ananya Sharma", email: "ananya@premarash.test", phone: "+91 9811122233", password: "Password123" })
+  body: JSON.stringify({ action: "signup", full_name: "Ananya Sharma", email: "ananya@premarash.test", phone: "+91 9811122233", password: "Password1!", confirm_password: "Password1!" })
 });
 assert.equal(signupA.statusCode, 201);
 const dataA = JSON.parse(signupA.body);
@@ -565,26 +648,43 @@ const tokenA = dataA.access_token;
 const signupB = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "signup", full_name: "Rohan Verma", email: "rohan@premarash.test", phone: "9822233344", password: "Password123" })
+  body: JSON.stringify({ action: "signup", full_name: "Rohan Verma", email: "rohan@premarash.test", phone: "9822233344", password: "Password1!", confirm_password: "Password1!" })
 });
 assert.equal(signupB.statusCode, 201);
 const tokenB = JSON.parse(signupB.body).access_token;
 
-// 3. Invalid login, valid login, expired/tampered JWT, forgot/reset/change password
+// 3. Invalid login, valid login, session refresh across reload, logout, expired/tampered JWT, forgot/reset/change password
 const badLogin = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "login", email: "ananya@premarash.test", password: "WrongPassword" })
+  body: JSON.stringify({ action: "login", email: "ananya@premarash.test", password: "WrongPassword1!" })
 });
 assert.equal(badLogin.statusCode, 401);
 
 const okLogin = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "login", email: "ananya@premarash.test", password: "Password123" })
+  body: JSON.stringify({ action: "login", email: "ananya@premarash.test", password: "Password1!" })
 });
 assert.equal(okLogin.statusCode, 200);
-assert.equal(JSON.parse(okLogin.body).customer.email, "ananya@premarash.test");
+const okLoginData = JSON.parse(okLogin.body);
+assert.equal(okLoginData.customer.email, "ananya@premarash.test");
+
+// Session persistence / refresh check (simulating page reload)
+const refreshSessionRes = await customerAuth({
+  httpMethod: "POST",
+  headers: {},
+  body: JSON.stringify({ action: "refresh", refresh_token: okLoginData.refresh_token })
+});
+assert.equal(refreshSessionRes.statusCode, 200);
+assert.ok(JSON.parse(refreshSessionRes.body).access_token);
+
+const logoutRes = await customerAuth({
+  httpMethod: "POST",
+  headers: { authorization: `Bearer ${tokenA}` },
+  body: JSON.stringify({ action: "logout" })
+});
+assert.equal(logoutRes.statusCode, 200);
 
 assert.equal((await customerAuth({ httpMethod: "GET", headers: {} })).statusCode, 401);
 assert.equal((await customerAuth({ httpMethod: "GET", headers: { authorization: `Bearer ${expiredJwt}` } })).statusCode, 401);
@@ -600,21 +700,21 @@ assert.equal(forgotRes.statusCode, 200);
 const resetRes = await customerAuth({
   httpMethod: "POST",
   headers: {},
-  body: JSON.stringify({ action: "reset-password", access_token: tokenA, new_password: "NewPassword123" })
+  body: JSON.stringify({ action: "reset-password", access_token: tokenA, new_password: "NewPassword1!" })
 });
 assert.equal(resetRes.statusCode, 200);
 
 const wrongChangePwd = await customerAuth({
   httpMethod: "POST",
   headers: { authorization: `Bearer ${tokenA}` },
-  body: JSON.stringify({ action: "change-password", current_password: "OldWrongPassword", new_password: "FinalPassword123" })
+  body: JSON.stringify({ action: "change-password", current_password: "OldWrongPassword1!", new_password: "FinalPassword1!" })
 });
 assert.equal(wrongChangePwd.statusCode, 401);
 
 const okChangePwd = await customerAuth({
   httpMethod: "POST",
   headers: { authorization: `Bearer ${tokenA}` },
-  body: JSON.stringify({ action: "change-password", current_password: "NewPassword123", new_password: "FinalPassword123" })
+  body: JSON.stringify({ action: "change-password", current_password: "NewPassword1!", new_password: "FinalPassword1!" })
 });
 assert.equal(okChangePwd.statusCode, 200);
 
@@ -885,12 +985,19 @@ assert.equal(updatedCustomerOrder.payment_status, "paid");
 assert.equal(updatedCustomerOrder.status, "shipped");
 assert.ok(updatedCustomerOrder.order_audit_logs.some((l) => l.action === "payment_verified"));
 
-// 8. Frontend Syntax, Secret Scan & Cart Logic Verification
+// 8. Frontend Syntax, Secret Scan & Instant Registration Flow Verification
 for (const htmlFile of ["index.html", "admin.html"]) {
   const html = fs.readFileSync(path.join(ROOT, htmlFile), "utf8");
   assert.equal(html.includes("SUPABASE_SECRET_KEY"), false, `${htmlFile} must never mention SUPABASE_SECRET_KEY`);
   assert.equal(/sb_secret_[a-zA-Z0-9]+/.test(html), false, `${htmlFile} must never contain a secret key`);
   assert.equal(/PREMARASH_UPI_ID/.test(html), false, `${htmlFile} must never embed PREMARASH_UPI_ID`);
+
+  if (htmlFile === "index.html") {
+    assert.ok(html.includes("regConfirmPassInput"), "index.html must include Confirm Password field");
+    assert.ok(html.includes("validateCustomerPassword"), "index.html must include client password strength validation");
+    assert.ok(html.includes("Account created successfully! Welcome to PREMARASH."), "index.html must include welcome message");
+    assert.equal(/check your email inbox to verify/i.test(html), false, "index.html must not tell users to verify email");
+  }
 
   const scriptMatches = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
     (m) => !/\bsrc\s*=/.test(m[1]) && !/application\/ld\+json/i.test(m[1]) && m[2].trim().length > 0
@@ -913,7 +1020,7 @@ for (const htmlFile of ["index.html", "admin.html"]) {
 
 console.log("ALL E-COMMERCE PLATFORM TESTS PASSED:", {
   publicCatalog: "active-only & stock_quantity verified",
-  customerAuth: "signup (with verification & phone/PIN validation), login, expired/tampered JWT 401, forgot/reset/change password verified",
+  customerAuth: "instant registration (no email verification), strong password + confirm validation, duplicate email 409, login, refresh, logout, expired/tampered JWT 401 verified",
   rlsIsolation: "cross-customer order & address read/write/delete isolation verified",
   serverPricingAndStock: "client price tamper ignored, shipping ₹79 (<₹999) / ₹0 (>=₹999), stock lock & idempotency verified",
   upiQrPayment: "unset env -> configured:false (no fake QR); configured env -> NPCI upi://pay URI + real PNG QR for exact amount verified",

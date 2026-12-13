@@ -48,8 +48,8 @@ premarash/
    - Creates the atomic `public.create_ecommerce_order(...)` RPC (`FOR UPDATE` stock lock, server-side subtotal/shipping/discount calculation, idempotency protection).
 4. *(Optional Demo Inventory)* Run `supabase/seed.sql` to populate starter categories, occasions, stock quantities, and sample products (including the `IMG_0712.PNG`–`IMG_0716.PNG` hamper photography). Delete or edit them from `/admin` once real inventory is finalised.
 5. **Authentication configuration (Supabase Dashboard -> Authentication)**:
-   - Under **URL Configuration**, add your Netlify site URL (e.g. `https://your-site.netlify.app`) to **Site URL** and **Redirect URLs** so customer email verification links and password-reset links return smoothly to your storefront.
-   - Configure email confirmation under **Providers -> Email** according to your preference (the storefront supports both immediate login and email-verification-required flows).
+   - Under **URL Configuration**, add your Netlify site URL (e.g. `https://your-site.netlify.app`) to **Site URL** and **Redirect URLs** so password-reset links return smoothly to your storefront.
+   - Customer registration in `customer-auth.mjs` automatically confirms email via the server-side Admin API (`email_confirm: true`) and logs the customer in immediately; for complete consistency, you may also turn off **Confirm email** under **Authentication → Providers → Email** in Supabase.
 6. **Create your first Admin user**:
    - In Supabase **Authentication → Users**, click **Add user** (email + password) and copy the new user's UUID.
    - In **SQL Editor**, run:

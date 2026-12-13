@@ -3253,19 +3253,41 @@
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regNameInput">Full Name *</label>
           <input type="text" id="regNameInput" class="form-control" required autocomplete="name" />
+          <input type="text" id="regNameInput" class="form-control" required autocomplete="name"
+            placeholder="Your full name" />
+          <span class="field-error" id="regNameError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regEmailInput">Email Address *</label>
           <input type="email" id="regEmailInput" class="form-control" required autocomplete="email" />
+          <input type="email" id="regEmailInput" class="form-control" required autocomplete="email"
+            placeholder="you@example.com" />
+          <span class="field-error" id="regEmailError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regPhoneInput">Mobile Number (10 digits) *</label>
-          <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile" required
+          <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile" required <label
+            class="form-label" for="regPhoneInput">Mobile Number (Optional)</label>
+          <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile (optional)"
             autocomplete="tel" />
+          <span class="field-error" id="regPhoneError"></span>
+        </div>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="regPassInput">Password *</label>
+          <input type="password" id="regPassInput" class="form-control" required autocomplete="new-password"
+            placeholder="Create a strong password" />
+          <p style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 0.25rem;">
+            Minimum 8 characters with uppercase, lowercase, number, and special character.
+          </p>
+          <span class="field-error" id="regPassError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.9rem;">
           <label class="form-label" for="regPassInput">Password (min 8 chars) *</label>
           <input type="password" id="regPassInput" class="form-control" required autocomplete="new-password" />
+          <label class="form-label" for="regConfirmPassInput">Confirm Password *</label>
+          <input type="password" id="regConfirmPassInput" class="form-control" required autocomplete="new-password"
+            placeholder="Re-enter your password" />
+          <span class="field-error" id="regConfirmPassError"></span>
         </div>
         <p id="signupFormMsg" style="font-size: 0.82rem; min-height: 1.2em; margin-bottom: 0.75rem;"></p>
         <button type="submit" class="btn btn-primary" style="width: 100%;" id="signupSubmitBtn">Create Account</button>
@@ -3626,7 +3648,7 @@
 
     function buildWhatsappUrl(message) {
       const digits = String(SITE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
-      return `https://wa.me/${digits.length >= 8 ? digits : "7721017446"}?text=${encodeURIComponent(message)}`;
+      return `https://wa.me/digits.length>=8?digits:"7721017446"?text={encodeURIComponent(message)}`;
     }
 
     const showToast = (() => {
@@ -3711,7 +3733,7 @@
       if (occGrid) {
         occGrid.innerHTML = SITE_CONFIG.occasions.map((o) => `
           <button type="button" class="occasion-card" data-reveal data-occasion="${escapeHtml(o.name)}">
-            <div class="media-frame occasion-card__media"><img src="${escapeHtml(o.image)}" alt="${escapeHtml(o.name)} gifting" loading="lazy" /></div>
+            <div class="media-frame occasion-card__media"><img src="escapeHtml(o.image)"alt="{escapeHtml(o.name)} gifting" loading="lazy" /></div>
             <div class="occasion-card__body">
               <div><span class="occasion-card__title">${escapeHtml(o.name)}</span><span class="occasion-card__sub">${escapeHtml(o.subtitle)}</span></div>
               <span style="color: var(--gold);">→</span>
@@ -3755,7 +3777,7 @@
       if (instaGrid) {
         instaGrid.innerHTML = SITE_CONFIG.instagram.gallery.map((g) => `
           <div class="insta-tile" data-reveal>
-            <img src="${escapeHtml(g.image)}" alt="${escapeHtml(g.alt)}" loading="lazy" />
+            <img src="escapeHtml(g.image)"alt="{escapeHtml(g.alt)}" loading="lazy" />
             <div class="insta-tile__overlay" aria-hidden="true">
               <span style="font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);">${escapeHtml(g.domain)}</span>
               <span style="font-family:var(--font-serif);font-style:italic;font-size:1rem;margin-top:0.25rem;">${escapeHtml(g.caption)}</span>
@@ -3868,7 +3890,7 @@
             ? `${count} ${count === 1 ? "creation" : "creations"} available`
             : "Update via Admin Catalogue";
         return `
-          <button type="button" class="budget-tile ${state.filters.budget === b.id ? "is-active" : ""}" data-budget-id="${escapeHtml(b.id)}">
+          <button type="button" class="budget-tile state.filters.budget===b.id?"is-active":"""data-budget-id="{escapeHtml(b.id)}">
             <span class="budget-tile__eyebrow">Curated Finds</span>
             <span class="budget-tile__range">${escapeHtml(b.label)}</span>
             <span class="budget-tile__count">${escapeHtml(countLabel)}</span>
@@ -3998,12 +4020,12 @@
           <article class="product-card" data-product-id="${escapeHtml(p.id)}">
             <div class="media-frame product-card__media">
               <div class="product-card__badges">${badgeHtml}</div>
-              <button type="button" class="product-card__wish ${saved ? "is-saved" : ""}" data-wish-id="${escapeHtml(p.id)}" aria-label="Toggle wishlist for ${escapeHtml(p.name)}">
+              <button type="button" class="product-card__wish saved?"is-saved":"""data-wish-id="{escapeHtml(p.id)}" aria-label="Toggle wishlist for ${escapeHtml(p.name)}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
               </button>
-              <img src="${escapeHtml(p.featured_image || p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" loading="lazy" />
+              <img src="escapeHtml(p.featuredimage||p.images?.[0]||"")"alt="{escapeHtml(p.name)}" loading="lazy" />
             </div>
 
             <div class="product-card__body">
@@ -4070,8 +4092,8 @@
       const thumbsEl = document.getElementById("modalGalleryThumbs");
       thumbsEl.innerHTML = imgs.length > 1
         ? imgs.map((url, i) => `
-            <button type="button" class="gallery-thumb ${i === 0 ? "is-active" : ""}" data-thumb-url="${escapeHtml(url)}" aria-label="View image ${i + 1}">
-              <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)} view ${i + 1}" />
+            <button type="button" class="gallery-thumb i===0?"is-active":"""data-thumb-url="{escapeHtml(url)}" aria-label="View image ${i + 1}">
+              <img src="escapeHtml(url)"alt="{escapeHtml(p.name)} view ${i + 1}" />
             </button>
           `).join("")
         : "";
@@ -4093,7 +4115,7 @@
       const priceStr = formatINR(p.price);
       const origStr = p.original_price && p.price && Number(p.original_price) > Number(p.price) ? formatINR(p.original_price) : null;
       document.getElementById("modalProdPriceRow").innerHTML = priceStr
-        ? `<span class="product-price" style="font-size:1.35rem;">${escapeHtml(priceStr)}</span>${origStr ? `<span class="product-price-orig">${escapeHtml(origStr)}</span>` : ""}`
+        ? `<span class="product-price" style="font-size:1.35rem;">escapeHtml(priceStr)</span>{origStr ? ` < span class="product-price-orig" > ${ escapeHtml(origStr) }</span > ` : ""}`
         : `<span class="product-price product-price--enquire" style="font-size:1.25rem;">Enquire for Price</span>`;
 
       document.getElementById("modalProdTags").innerHTML = [...(p.occasion_tags || []), ...(p.recipient_tags || [])]
@@ -4107,7 +4129,7 @@
       qtyWrap.style.display = canBuy ? "inline-flex" : "none";
 
       document.getElementById("modalWaBtn").href = buildWhatsappUrl(
-        `Hello PREMARASH! I'm interested in "${p.name}" (${p.category_name}). Quantity: ${state.modalQty}. Could you share more details?`
+        `Hello PREMARASH! I'm interested in "p.name"({p.category_name}). Quantity: ${state.modalQty}. Could you share more details?`
       );
 
       // Related products
@@ -4118,7 +4140,7 @@
         relWrap.style.display = "block";
         relGrid.innerHTML = related.map((r) => `
           <button type="button" class="related-card" data-open-rel="${escapeHtml(r.id)}">
-            <img src="${escapeHtml(r.featured_image || r.images?.[0] || "")}" alt="${escapeHtml(r.name)}" />
+            <img src="escapeHtml(r.featuredimage||r.images?.[0]||"")"alt="{escapeHtml(r.name)}" />
             <div style="font-family:var(--font-serif);font-size:1.05rem;margin-top:0.35rem;color:var(--ink);">${escapeHtml(r.name)}</div>
             <div style="font-size:0.82rem;color:var(--forest);">${escapeHtml(formatINR(r.price) || "Enquire for Price")}</div>
           </button>
@@ -4170,7 +4192,7 @@
 
       list.innerHTML = items.map((p) => `
         <div class="drawer-item">
-          <img src="${escapeHtml(p.featured_image || p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" />
+          <img src="escapeHtml(p.featuredimage||p.images?.[0]||"")"alt="{escapeHtml(p.name)}" />
           <div>
             <div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);">${escapeHtml(p.category_name)}</div>
             <div style="font-family:var(--font-serif);font-size:1.12rem;">${escapeHtml(p.name)}</div>
@@ -4193,7 +4215,7 @@
       const existing = state.cart.find((c) => c.product_id === productId);
       const nextQty = (existing ? existing.quantity : 0) + qty;
       if (nextQty > maxStock) {
-        showToast(`Only ${maxStock} unit(s) available for "${p.name}".`);
+        showToast(`Only maxStockunit(s)availablefor"{p.name}".`);
         return;
       }
       if (existing) existing.quantity = nextQty;
@@ -4237,7 +4259,7 @@
       document.getElementById("cartShipping").textContent = est.shipping === 0 ? "Free" : formatINR(est.shipping);
       document.getElementById("cartTotal").textContent = formatINR(est.total) || "₹0";
       document.getElementById("cartWaBtn").href = buildWhatsappUrl(
-        `Hello PREMARASH! Bag Enquiry:\n` + state.cart.map((i) => `- ${i.name} x ${i.quantity} (${formatINR(i.unit_price) || "Enquire"})`).join("\n") + `\nEstimated Total: ${formatINR(est.total) || "Enquire"}`
+        `Hello PREMARASH! Bag Enquiry:\n` + state.cart.map((i) => `- ${i.name} x i.quantity({formatINR(i.unit_price) || "Enquire"})`).join("\n") + `\nEstimated Total: ${formatINR(est.total) || "Enquire"}`
       );
 
       list.innerHTML = state.cart.map((item, idx) => {
@@ -4245,7 +4267,7 @@
         const unitPrice = live?.price ?? item.unit_price;
         return `
         <div class="drawer-item">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />
+          <img src="escapeHtml(item.image)"alt="{escapeHtml(item.name)}" />
           <div>
             <div style="font-family:var(--font-serif);font-size:1.12rem;">${escapeHtml(item.name)}</div>
             <div style="font-size:0.84rem;color:var(--forest);">${escapeHtml(formatINR(unitPrice) || "Enquire")}</div>
@@ -4272,7 +4294,7 @@
         const live = state.products.find((p) => p.id === item.product_id);
         const maxStock = live?.stock_quantity !== null && live?.stock_quantity !== undefined ? Number(live.stock_quantity) : 99;
         if (item.quantity + 1 > maxStock) {
-          showToast(`Only ${maxStock} unit(s) available for "${item.name}".`);
+          showToast(`Only maxStockunit(s)availablefor"{item.name}".`);
           return;
         }
         item.quantity += 1;
@@ -4333,6 +4355,12 @@
       }
 
       if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      if (!res.ok) {
+        const err = new Error(data.error || `Request failed (${res.status})`);
+        err.field = data.field || "";
+        err.status = res.status;
+        throw err;
+      }
       return data;
     }
 
@@ -4412,7 +4440,8 @@
           <div>
             <strong>${escapeHtml(a.full_name)}</strong> ${a.is_default ? '<span class="status-pill status-pill--paid" style="margin-left:0.4rem;">Default</span>' : ""}
             <div style="font-size:0.86rem;color:var(--ink-muted);margin-top:0.2rem;">
-              ${escapeHtml(a.house_flat)}, ${escapeHtml(a.street_area)}${a.landmark ? `, ${escapeHtml(a.landmark)}` : ""}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}
+              ${escapeHtml(a.house_flat)}, escapeHtml(a.streetarea){a.landmark ? `, ${ escapeHtml(a.landmark)
+    } ` : ""}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}
             </div>
             <div style="font-size:0.82rem;color:var(--forest);margin-top:0.15rem;">Phone: ${escapeHtml(a.phone)}</div>
           </div>
@@ -4423,19 +4452,19 @@
         </div>
       `).join("");
 
-      wrap.querySelectorAll("[data-def-addr]").forEach((b) => b.addEventListener("click", async () => {
-        await customerApiFetch(SITE_CONFIG.api.customerAccount, {
-          method: "PATCH",
-          body: JSON.stringify({ address_id: b.dataset.defAddr, set_default_only: true })
-        });
-        await refreshCustomerData();
-        showToast("Default address updated.");
-      }));
-      wrap.querySelectorAll("[data-del-addr]").forEach((b) => b.addEventListener("click", async () => {
-        await customerApiFetch(`${SITE_CONFIG.api.customerAccount}?address_id=${encodeURIComponent(b.dataset.delAddr)}`, { method: "DELETE" });
-        await refreshCustomerData();
-        showToast("Address removed.");
-      }));
+    wrap.querySelectorAll("[data-def-addr]").forEach((b) => b.addEventListener("click", async () => {
+      await customerApiFetch(SITE_CONFIG.api.customerAccount, {
+        method: "PATCH",
+        body: JSON.stringify({ address_id: b.dataset.defAddr, set_default_only: true })
+      });
+      await refreshCustomerData();
+      showToast("Default address updated.");
+    }));
+    wrap.querySelectorAll("[data-del-addr]").forEach((b) => b.addEventListener("click", async () => {
+      await customerApiFetch(`SITECONFIG.api.customerAccount?addressid={encodeURIComponent(b.dataset.delAddr)}`, { method: "DELETE" });
+      await refreshCustomerData();
+      showToast("Address removed.");
+    }));
     }
 
     function getStatusBadgeClass(status) {
@@ -4484,7 +4513,7 @@
 
       wrap.querySelectorAll("[data-resume-order]").forEach((btn) => btn.addEventListener("click", async () => {
         try {
-          const data = await customerApiFetch(`${SITE_CONFIG.api.customerOrders}?order_id=${encodeURIComponent(btn.dataset.resumeOrder)}`);
+          const data = await customerApiFetch(`SITECONFIG.api.customerOrders?orderid={encodeURIComponent(btn.dataset.resumeOrder)}`);
           closeModal("accountModal");
           state.checkout.activeOrder = data.order;
           state.checkout.paymentQr = data.payment_qr;
@@ -4520,7 +4549,7 @@
         return;
       }
 
-      state.checkout.idempotencyKey = `prm-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      state.checkout.idempotencyKey = `prm-Date.now()-{Math.random().toString(36).slice(2, 10)}`;
       state.checkout.activeOrder = null;
       state.checkout.paymentQr = null;
 
@@ -4547,9 +4576,9 @@
       }
 
       box.innerHTML = `<div class="form-label">Saved Delivery Addresses</div>` + state.addresses.map((a) => `
-        <button type="button" class="address-card ${state.checkout.selectedAddressId === a.id ? "is-selected" : ""}" style="width:100%;text-align:left;cursor:pointer;" data-pick-chk-addr="${escapeHtml(a.id)}">
+        <button type="button" class="address-card state.checkout.selectedAddressId===a.id?"is-selected":"""style="width:100%;text-align:left;cursor:pointer;"data-pick-chk-addr="{escapeHtml(a.id)}">
           <div>
-            <strong>${escapeHtml(a.full_name)}</strong> (${escapeHtml(a.phone)})
+            <strong>escapeHtml(a.fullname)</strong>({escapeHtml(a.phone)})
             <div style="font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(a.house_flat)}, ${escapeHtml(a.street_area)}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}</div>
           </div>
           ${a.is_default ? '<span class="status-pill status-pill--paid">Default</span>' : ""}
@@ -4635,7 +4664,7 @@
               ${qr?.configured && qr?.qr_data_url ? `
                 <img src="${escapeHtml(qr.qr_data_url)}" alt="Dynamic UPI QR code for ${escapeHtml(o.order_number)}" class="upi-qr-img" />
                 <p style="font-size:0.84rem;color:var(--ink-muted);max-width:44ch;">
-                  Scan using any UPI app (Google Pay, PhonePe, Paytm, BHIM) to pay <strong>${escapeHtml(qr.merchant_name)}</strong> (${escapeHtml(qr.upi_id)}).
+                  Scan using any UPI app (Google Pay, PhonePe, Paytm, BHIM) to pay <strong>escapeHtml(qr.merchantname)</strong>({escapeHtml(qr.upi_id)}).
                 </p>
                 <a href="${escapeHtml(qr.upi_uri)}" class="btn btn-primary">Pay ${escapeHtml(amt)} using UPI App</a>
               ` : `
@@ -4752,13 +4781,100 @@
       });
 
       // Customer Registration
+      // Customer Registration (Immediate login — no email verification required)
+      function validateCustomerPassword(password) {
+        if (typeof password !== "string" || password.length < 8) return "Password must be at least 8 characters long.";
+        if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter.";
+        if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter.";
+        if (!/[0-9]/.test(password)) return "Password must contain at least one number.";
+        if (!/[^A-Za-z0-9]/.test(password)) return "Password must contain at least one special character.";
+        return "";
+      }
+
       document.getElementById("customerSignupForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const msg = document.getElementById("signupFormMsg");
         const btn = document.getElementById("signupSubmitBtn");
+        const nameEl = document.getElementById("regNameInput");
+        const emailEl = document.getElementById("regEmailInput");
+        const phoneEl = document.getElementById("regPhoneInput");
+        const passEl = document.getElementById("regPassInput");
+        const confirmEl = document.getElementById("regConfirmPassInput");
+
+        const fieldMap = {
+          full_name: [nameEl, "regNameError"],
+          email: [emailEl, "regEmailError"],
+          phone: [phoneEl, "regPhoneError"],
+          password: [passEl, "regPassError"],
+          confirm_password: [confirmEl, "regConfirmPassError"]
+        };
+
+        const clearFieldErrors = () => {
+          Object.values(fieldMap).forEach(([inputEl, errId]) => {
+            inputEl?.classList.remove("is-invalid");
+            const errEl = document.getElementById(errId);
+            if (errEl) errEl.textContent = "";
+          });
+        };
+
+        const setFieldError = (fieldKey, text) => {
+          const pair = fieldMap[fieldKey];
+          if (!pair) return;
+          const [inputEl, errId] = pair;
+          inputEl?.classList.add("is-invalid");
+          const errEl = document.getElementById(errId);
+          if (errEl) errEl.textContent = text;
+        };
+
+        clearFieldErrors();
         msg.style.color = "#A03A34";
         msg.textContent = "";
+
+        const fullName = nameEl.value.trim();
+        const email = emailEl.value.trim().toLowerCase();
+        const rawPhone = phoneEl.value.trim();
+        const password = passEl.value;
+        const confirmPassword = confirmEl.value;
+        nameEl.value = fullName;
+        emailEl.value = email;
+
+        let firstInvalid = null;
+        if (!fullName || fullName.length < 2) {
+          setFieldError("full_name", "Please enter your full name (minimum 2 characters).");
+          firstInvalid = firstInvalid || nameEl;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError("email", "Please enter a valid email address.");
+          firstInvalid = firstInvalid || emailEl;
+        }
+        if (rawPhone) {
+          const digits = rawPhone.replace(/\D/g, "");
+          const ten = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 11 && digits.startsWith("0") ? digits.slice(1) : digits;
+          if (!/^[6-9][0-9]{9}$/.test(ten)) {
+            setFieldError("phone", "Please enter a valid 10-digit Indian mobile number.");
+            firstInvalid = firstInvalid || phoneEl;
+          }
+        }
+        const pwdErr = validateCustomerPassword(password);
+        if (pwdErr) {
+          setFieldError("password", pwdErr);
+          firstInvalid = firstInvalid || passEl;
+        }
+        if (!confirmPassword) {
+          setFieldError("confirm_password", "Please confirm your password.");
+          firstInvalid = firstInvalid || confirmEl;
+        } else if (confirmPassword !== password) {
+          setFieldError("confirm_password", "Passwords do not match.");
+          firstInvalid = firstInvalid || confirmEl;
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
         btn.disabled = true;
+        btn.textContent = "Creating Account...";
         try {
           const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
             method: "POST",
@@ -4769,26 +4885,48 @@
               phone: document.getElementById("regPhoneInput").value.trim(),
               password: document.getElementById("regPassInput").value,
               redirect_to: window.location.origin + window.location.pathname
+              full_name: fullName,
+              email,
+              phone: rawPhone,
+              password,
+              confirm_password: confirmPassword
             })
           });
           if (data.requires_verification) {
             msg.style.color = "var(--forest)";
             msg.textContent = data.message;
-          } else {
+
             saveAuthSession(data);
+            e.target.reset();
+            msg.style.color = "var(--forest)";
+            msg.textContent = data.message || "Account created successfully! Welcome to PREMARASH.";
+            showToast(data.message || "Account created successfully! Welcome to PREMARASH.");
             closeModal("authModal");
-            showToast("Account created!");
             if (state.pendingCheckoutAfterAuth) {
               state.pendingCheckoutAfterAuth = false;
               await startCheckout();
             }
+          } catch (err) {
+            if (err.field) {
+              setFieldError(err.field, err.message);
+              fieldMap[err.field]?.[0]?.focus();
+            } else {
+              saveAuthSession(data);
+              closeModal("authModal");
+              showToast("Account created!");
+              if (state.pendingCheckoutAfterAuth) {
+                state.pendingCheckoutAfterAuth = false;
+                await startCheckout();
+              }
+              msg.textContent = err.message || "Unable to register right now. Please try again.";
+            }
+          } catch (err) {
+            msg.textContent = err.message;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Create Account";
           }
-        } catch (err) {
-          msg.textContent = err.message;
-        } finally {
-          btn.disabled = false;
-        }
-      });
+        });
 
       // Forgot Password
       document.getElementById("customerForgotForm")?.addEventListener("submit", async (e) => {
@@ -4992,6 +5130,7 @@
       });
 
       // Handle Supabase Email Recovery / Verification hash tokens
+      // Handle Supabase Email Recovery hash token
       if (window.location.hash && window.location.hash.includes("access_token=")) {
         const hashParams = new URLSearchParams(window.location.hash.slice(1));
         const type = hashParams.get("type");
@@ -5008,6 +5147,17 @@
       }
 
       syncAccountHeaderUI();
+
+      // Verify & refresh stored customer session silently across page reloads
+      if (state.auth?.access_token) {
+        customerApiFetch(SITE_CONFIG.api.customerAuth)
+          .then((res) => {
+            if (res?.authenticated && res?.customer) {
+              saveAuthSession({ ...state.auth, user: res.user || state.auth.user, customer: res.customer });
+            }
+          })
+          .catch(() => { /* invalid/expired tokens are already cleared inside customerApiFetch when refresh fails */ });
+      }
     }
 
     /* ==========================================================================
@@ -5175,7 +5325,7 @@
         searchResults.innerHTML = matches.length
           ? matches.map((p) => `
               <button type="button" class="drawer-item" style="width:100%;text-align:left;cursor:pointer;" data-pick-search="${escapeHtml(p.id)}">
-                <img src="${escapeHtml(p.featured_image || p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" />
+                <img src="escapeHtml(p.featuredimage||p.images?.[0]||"")"alt="{escapeHtml(p.name)}" />
                 <div>
                   <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);">${escapeHtml(p.category_name)}</div>
                   <div style="font-family:var(--font-serif);font-size:1.15rem;">${escapeHtml(p.name)}</div>
