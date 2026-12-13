@@ -2052,6 +2052,174 @@
       transform: translateY(0);
     }
 
+    /* E-Commerce Auth, Account, Checkout & UPI Components */
+    .account-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0 0.75rem;
+      height: 39px;
+      background: transparent;
+      border: 1px solid rgba(182, 154, 98, 0.35);
+      border-radius: var(--radius);
+      color: var(--forest);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.28s ease;
+    }
+
+    .account-btn:hover {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--cream);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--gold-hairline);
+      padding-bottom: 0.75rem;
+      margin: 1rem 0 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-tab {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid var(--gold-hairline);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .modal-tab.is-active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--cream);
+    }
+
+    .checkout-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .checkout-step {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--gold-hairline);
+      background: var(--ivory);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .checkout-step.is-active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .checkout-step.is-done {
+      border-color: var(--forest);
+      color: var(--forest);
+      font-weight: 500;
+    }
+
+    .address-card {
+      padding: 0.9rem 1rem;
+      background: var(--ivory);
+      border: 1px solid var(--gold-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .address-card.is-selected {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+
+    .upi-box {
+      padding: 1.5rem;
+      background: var(--ivory);
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.85rem;
+    }
+
+    .upi-qr-img {
+      width: 220px;
+      height: 220px;
+      border: 1px solid var(--gold-hairline);
+      background: #FAF8F1;
+      padding: 0.45rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.22rem 0.58rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      background: var(--ivory);
+      color: var(--forest);
+      border: 1px solid var(--gold-hairline);
+    }
+
+    .status-pill--paid {
+      background: #E2F1E6;
+      color: #1F512E;
+      border-color: #9BC5A7;
+    }
+
+    .status-pill--pending {
+      background: #FFF4DC;
+      color: #7D5A0D;
+      border-color: #E2C67C;
+    }
+
+    .status-pill--failed {
+      background: #FBE6E5;
+      color: #8F2F2A;
+      border-color: #DF9E9B;
+    }
+
+    .order-card {
+      padding: 1.15rem;
+      background: var(--ivory);
+      border: 1px solid var(--gold-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .checkout-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .account-btn__label {
+        display: none;
+      }
+    }
+
     /* ==========================================================================
        12. RESPONSIVE BREAKPOINTS (DESKTOP, TABLET, 430px, 390px, 375px)
        ========================================================================== */
@@ -2242,6 +2410,15 @@
           <span class="count-badge" id="cartBadge" aria-live="polite">0</span>
         </button>
 
+        <button type="button" class="account-btn" id="openAccountBtn" aria-label="Account or Sign In">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="account-btn__label" id="accountBtnLabel">Sign In</span>
+        </button>
+
         <a href="#custom-gifting" class="btn btn-primary nav-cta">Enquire</a>
 
         <button type="button" class="mobile-toggle" id="mobileMenuOpen" aria-label="Open menu" aria-expanded="false">
@@ -2286,6 +2463,9 @@
           <a href="#occasions" class="mobile-drawer__link">Shop by Occasion</a>
           <a href="#budget" class="mobile-drawer__link">Shop by Budget</a>
           <a href="#story" class="mobile-drawer__link">Our Story</a>
+          <button type="button" class="mobile-drawer__link" id="mobileAccountBtn"
+            style="background:none;border-top:none;border-left:none;border-right:none;text-align:left;cursor:pointer;">My
+            Account / Sign In</button>
         </nav>
       </div>
 
@@ -2325,20 +2505,18 @@
         <div class="hero-visual">
           <div class="hero-arch">
             <div class="media-frame">
-              <img id="heroMainImg"
-                src="https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=1200&q=85"
-                alt="Curated Indian heritage gold jewellery presentation for Premarash" loading="eager"
-                fetchpriority="high" />
+              <img id="heroMainImg" src="IMG_0713.PNG"
+                alt="Signature Premarash royal peacock festive gift hamper wrapped in champagne gold tulle"
+                loading="eager" fetchpriority="high" />
             </div>
           </div>
 
           <div class="hero-inset">
             <div class="media-frame">
-              <img id="heroSecondaryImg"
-                src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=85"
-                alt="Ribbon-finished gift hamper box from Premarash" loading="eager" />
+              <img id="heroSecondaryImg" src="IMG_0716.PNG"
+                alt="Premarash floral celebration basket with blush roses and ribbon tag" loading="eager" />
             </div>
-            <p class="hero-inset__cap">Thoughtful &amp; approachable</p>
+            <p class="hero-inset__cap">Curated with love</p>
           </div>
         </div>
       </div>
@@ -2377,8 +2555,8 @@
           <article class="domain-card" id="gift-hampers" data-reveal>
             <div class="domain-card__inner">
               <div class="media-frame domain-card__media">
-                <img src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1000&q=85"
-                  alt="Thoughtfully wrapped gift hamper box with ribbon" loading="lazy" />
+                <img src="IMG_0712.PNG" alt="Premarash wooden gift crate draped in blush organza ribbon"
+                  loading="lazy" />
               </div>
               <div class="domain-card__body">
                 <span class="domain-card__kicker">Collection II</span>
@@ -2539,8 +2717,8 @@
 
         <div class="promo-frame" data-reveal>
           <div class="media-frame">
-            <img src="https://images.unsplash.com/photo-1764385827344-079d60aa9b8d?auto=format&fit=crop&w=1050&q=85"
-              alt="Beautifully presented Premarash gift packaging with ribbon" loading="lazy" />
+            <img src="IMG_0715.PNG" alt="Premarash curated sage keepsake box with white roses and timepiece"
+              loading="lazy" />
           </div>
         </div>
       </div>
@@ -3007,28 +3185,309 @@
       <div class="drawer-list" id="cartItems"></div>
 
       <div id="cartCheckoutWrap"
-        style="padding-top: 1rem; border-top: 1px solid var(--gold-hairline); display: none; flex-direction: column; gap: 0.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <span
-            style="font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);">Estimated
-            Subtotal</span>
-          <strong id="cartSubtotal" style="font-size: 1.2rem; color: var(--forest);">₹0</strong>
+        style="padding-top: 1rem; border-top: 1px solid var(--gold-hairline); display: none; flex-direction: column; gap: 0.65rem;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <span style="color: var(--ink-muted);">Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
         </div>
-        <p style="font-size: 0.76rem; color: var(--ink-muted);">
-          Online payments are not enabled yet. Submit your bag as an Order Request — no payment will be charged.
-        </p>
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <span style="color: var(--ink-muted);">Shipping (Free ₹999+)</span>
+          <span id="cartShipping">₹0</span>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 0.45rem; border-top: 1px solid var(--hairline);">
+          <span
+            style="font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest); font-weight: 600;">Estimated
+            Total</span>
+          <strong id="cartTotal" style="font-size: 1.25rem; color: var(--forest);">₹0</strong>
+        </div>
 
-        <form id="cartOrderForm" style="display: flex; flex-direction: column; gap: 0.6rem;" novalidate>
-          <input type="text" id="cartCustName" class="form-control" placeholder="Your Name *" required />
-          <input type="text" id="cartCustContact" class="form-control" placeholder="Email or Phone *" required />
-          <input type="text" id="cartCustNotes" class="form-control"
-            placeholder="Gift note or delivery city (optional)" />
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Order Request</button>
-        </form>
-
+        <button type="button" class="btn btn-primary" style="width: 100%;" id="proceedCheckoutBtn">Proceed to
+          Checkout</button>
         <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width: 100%;"
-          id="cartWaBtn">Send Bag via WhatsApp</a>
-        <p id="cartOrderFeedback" style="font-size: 0.8rem; color: var(--forest); display: none;"></p>
+          id="cartWaBtn">Enquire Bag via WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER AUTH MODAL (LOGIN / REGISTER / FORGOT / RESET PASSWORD) -->
+  <div class="overlay-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 520px;" role="dialog" aria-modal="true"
+      aria-labelledby="authModalTitle">
+      <button type="button" class="modal-close" id="closeAuthModalBtn" aria-label="Close account dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <span class="eyebrow">PREMARASH Account</span>
+      <h3 id="authModalTitle"
+        style="font-family: var(--font-serif); font-size: 1.95rem; margin-top: 0.35rem; color: var(--forest);">Welcome
+      </h3>
+
+      <div class="modal-tabs" id="authTabs">
+        <button type="button" class="modal-tab is-active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="modal-tab" data-auth-tab="signup">Register</button>
+        <button type="button" class="modal-tab" data-auth-tab="forgot">Forgot Password</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="customerLoginForm" data-auth-panel="login" novalidate>
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label class="form-label" for="loginEmailInput">Email Address *</label>
+          <input type="email" id="loginEmailInput" class="form-control" required autocomplete="email" />
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="loginPasswordInput">Password *</label>
+          <input type="password" id="loginPasswordInput" class="form-control" required
+            autocomplete="current-password" />
+        </div>
+        <p id="loginFormMsg" style="font-size: 0.82rem; color: #A03A34; min-height: 1.2em; margin-bottom: 0.75rem;"></p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="customerSignupForm" data-auth-panel="signup" style="display: none;" novalidate>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="regNameInput">Full Name *</label>
+          <input type="text" id="regNameInput" class="form-control" required autocomplete="name" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="regEmailInput">Email Address *</label>
+          <input type="email" id="regEmailInput" class="form-control" required autocomplete="email" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="regPhoneInput">Mobile Number (10 digits) *</label>
+          <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile" required
+            autocomplete="tel" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0.9rem;">
+          <label class="form-label" for="regPassInput">Password (min 8 chars) *</label>
+          <input type="password" id="regPassInput" class="form-control" required autocomplete="new-password" />
+        </div>
+        <p id="signupFormMsg" style="font-size: 0.82rem; min-height: 1.2em; margin-bottom: 0.75rem;"></p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="signupSubmitBtn">Create Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="customerForgotForm" data-auth-panel="forgot" style="display: none;" novalidate>
+        <p class="lead-copy" style="font-size: 0.88rem; margin-bottom: 0.9rem;">Enter your email address and we will
+          send a password reset link.</p>
+        <div class="form-group" style="margin-bottom: 0.9rem;">
+          <label class="form-label" for="forgotEmailInput">Email Address *</label>
+          <input type="email" id="forgotEmailInput" class="form-control" required />
+        </div>
+        <p id="forgotFormMsg" style="font-size: 0.82rem; min-height: 1.2em; margin-bottom: 0.75rem;"></p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="forgotSubmitBtn">Send Reset Link</button>
+      </form>
+
+      <!-- Recovery Reset Password Form -->
+      <form id="customerResetForm" data-auth-panel="reset" style="display: none;" novalidate>
+        <p class="lead-copy" style="font-size: 0.88rem; margin-bottom: 0.9rem;">Choose a new password (at least 8
+          characters) for your PREMARASH account.</p>
+        <div class="form-group" style="margin-bottom: 0.9rem;">
+          <label class="form-label" for="resetNewPassInput">New Password *</label>
+          <input type="password" id="resetNewPassInput" class="form-control" required autocomplete="new-password" />
+        </div>
+        <p id="resetFormMsg" style="font-size: 0.82rem; min-height: 1.2em; margin-bottom: 0.75rem;"></p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="resetPassSubmitBtn">Update
+          Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ACCOUNT DASHBOARD MODAL -->
+  <div class="overlay-backdrop" id="accountModal" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 860px;" role="dialog" aria-modal="true"
+      aria-labelledby="accountModalTitle">
+      <button type="button" class="modal-close" id="closeAccountModalBtn" aria-label="Close account dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; padding-right: 2.5rem;">
+        <div>
+          <span class="eyebrow">Customer Account</span>
+          <h3 id="accountModalTitle"
+            style="font-family: var(--font-serif); font-size: 1.95rem; color: var(--forest); margin-top: 0.25rem;">Your
+            PREMARASH Account</h3>
+        </div>
+        <button type="button" class="btn btn-outline" id="customerLogoutBtn">Sign Out</button>
+      </div>
+
+      <div class="modal-tabs" id="accountTabs">
+        <button type="button" class="modal-tab is-active" data-acc-tab="orders">My Orders</button>
+        <button type="button" class="modal-tab" data-acc-tab="addresses">Saved Addresses</button>
+        <button type="button" class="modal-tab" data-acc-tab="profile">Profile &amp; Password</button>
+      </div>
+
+      <!-- Orders Panel -->
+      <div data-acc-panel="orders">
+        <div id="accountOrdersList" style="display: flex; flex-direction: column; gap: 0.9rem;"></div>
+      </div>
+
+      <!-- Addresses Panel -->
+      <div data-acc-panel="addresses" style="display: none;">
+        <div id="accountAddressesList"
+          style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem;"></div>
+        <form id="newAddressForm"
+          style="padding: 1.15rem; background: var(--ivory); border: 1px solid var(--gold-hairline);" novalidate>
+          <h4 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--forest); margin-bottom: 0.75rem;">
+            Add Delivery Address</h4>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label" for="addrName">Recipient Name *</label><input type="text"
+                id="addrName" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrPhone">Mobile (10 digits) *</label><input
+                type="tel" id="addrPhone" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrHouse">House / Flat No. *</label><input
+                type="text" id="addrHouse" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrStreet">Street / Area *</label><input type="text"
+                id="addrStreet" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrLandmark">Landmark</label><input type="text"
+                id="addrLandmark" class="form-control" /></div>
+            <div class="form-group"><label class="form-label" for="addrCity">City *</label><input type="text"
+                id="addrCity" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrState">State *</label><input type="text"
+                id="addrState" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" for="addrPin">PIN Code (6 digits) *</label><input
+                type="text" id="addrPin" maxlength="6" class="form-control" required /></div>
+            <div class="form-group form-group--full"><label class="form-label" for="addrNotes">Delivery
+                Instructions</label><input type="text" id="addrNotes" class="form-control" /></div>
+          </div>
+          <label
+            style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.84rem;">
+            <input type="checkbox" id="addrDefault" /> Set as default delivery address
+          </label>
+          <p id="addrFormMsg" style="font-size: 0.82rem; margin-top: 0.5rem;"></p>
+          <button type="submit" class="btn btn-primary" style="margin-top: 0.75rem;">Save Address</button>
+        </form>
+      </div>
+
+      <!-- Profile & Password Panel -->
+      <div data-acc-panel="profile" style="display: none;">
+        <div class="form-grid">
+          <form id="editProfileForm"
+            style="padding: 1.15rem; background: var(--ivory); border: 1px solid var(--gold-hairline);" novalidate>
+            <h4
+              style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--forest); margin-bottom: 0.75rem;">
+              Profile Details</h4>
+            <div class="form-group" style="margin-bottom: 0.65rem;"><label class="form-label" for="profName">Full Name
+                *</label><input type="text" id="profName" class="form-control" required /></div>
+            <div class="form-group" style="margin-bottom: 0.65rem;"><label class="form-label"
+                for="profEmail">Email</label><input type="email" id="profEmail" class="form-control" disabled /></div>
+            <div class="form-group" style="margin-bottom: 0.75rem;"><label class="form-label" for="profPhone">Mobile (10
+                digits) *</label><input type="tel" id="profPhone" class="form-control" required /></div>
+            <p id="profMsg" style="font-size: 0.8rem; margin-bottom: 0.5rem;"></p>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </form>
+
+          <form id="changePasswordForm"
+            style="padding: 1.15rem; background: var(--ivory); border: 1px solid var(--gold-hairline);" novalidate>
+            <h4
+              style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--forest); margin-bottom: 0.75rem;">
+              Change Password</h4>
+            <div class="form-group" style="margin-bottom: 0.65rem;"><label class="form-label" for="curPassInput">Current
+                Password *</label><input type="password" id="curPassInput" class="form-control" required /></div>
+            <div class="form-group" style="margin-bottom: 0.75rem;"><label class="form-label" for="newPassInput">New
+                Password (min 8 chars) *</label><input type="password" id="newPassInput" class="form-control"
+                required /></div>
+            <p id="passMsg" style="font-size: 0.8rem; margin-bottom: 0.5rem;"></p>
+            <button type="submit" class="btn btn-outline">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-STEP CHECKOUT & UPI PAYMENT MODAL -->
+  <div class="overlay-backdrop" id="checkoutModal" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 840px;" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button type="button" class="modal-close" id="closeCheckoutModalBtn" aria-label="Close checkout">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <span class="eyebrow">Secure Checkout</span>
+      <h3 id="checkoutTitle"
+        style="font-family: var(--font-serif); font-size: 1.9rem; color: var(--forest); margin-top: 0.25rem;">Complete
+        Your Order</h3>
+
+      <div class="checkout-steps" id="checkoutStepIndicators">
+        <div class="checkout-step is-active" data-step-ind="1">1. Customer</div>
+        <div class="checkout-step" data-step-ind="2">2. Address</div>
+        <div class="checkout-step" data-step-ind="3">3. Summary</div>
+        <div class="checkout-step" data-step-ind="4">4. UPI Payment</div>
+      </div>
+
+      <!-- Step 1: Customer Details -->
+      <div data-checkout-step="1">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="chkName">Full Name *</label><input type="text"
+              id="chkName" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label" for="chkPhone">Mobile Number (10 digits) *</label><input
+              type="tel" id="chkPhone" class="form-control" required /></div>
+          <div class="form-group form-group--full"><label class="form-label" for="chkEmail">Email Address
+              *</label><input type="email" id="chkEmail" class="form-control" required /></div>
+        </div>
+        <p id="chkErr1" style="color: #A03A34; font-size: 0.82rem; margin-top: 0.65rem;"></p>
+        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-primary" id="chkNext1Btn">Continue to Address →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Delivery Address -->
+      <div data-checkout-step="2" style="display: none;">
+        <div id="chkSavedAddresses" style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="chkHouse">House / Flat No. *</label><input type="text"
+              id="chkHouse" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label" for="chkStreet">Street / Area *</label><input type="text"
+              id="chkStreet" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label" for="chkLandmark">Landmark</label><input type="text"
+              id="chkLandmark" class="form-control" /></div>
+          <div class="form-group"><label class="form-label" for="chkCity">City *</label><input type="text" id="chkCity"
+              class="form-control" required /></div>
+          <div class="form-group"><label class="form-label" for="chkState">State *</label><input type="text"
+              id="chkState" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label" for="chkPin">Indian PIN Code (6 digits) *</label><input
+              type="text" id="chkPin" maxlength="6" class="form-control" required /></div>
+          <div class="form-group form-group--full"><label class="form-label" for="chkInstructions">Delivery Instructions
+              (Optional)</label><input type="text" id="chkInstructions" class="form-control" /></div>
+        </div>
+        <label style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.84rem;">
+          <input type="checkbox" id="chkSaveAddr" /> Save this delivery address to my account
+        </label>
+        <p id="chkErr2" style="color: #A03A34; font-size: 0.82rem; margin-top: 0.65rem;"></p>
+        <div style="margin-top: 1.25rem; display: flex; justify-content: space-between; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline" id="chkBack2Btn">← Back</button>
+          <button type="button" class="btn btn-primary" id="chkNext2Btn">Review Order →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Order Summary -->
+      <div data-checkout-step="3" style="display: none;">
+        <div id="chkSummaryContent" style="display: flex; flex-direction: column; gap: 0.9rem;"></div>
+        <p id="chkErr3" style="color: #A03A34; font-size: 0.82rem; margin-top: 0.65rem;"></p>
+        <div style="margin-top: 1.25rem; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" id="chkBack3Btn">← Edit Address</button>
+          <button type="button" class="btn btn-primary" id="chkPlaceOrderBtn">Confirm Order &amp; Generate UPI
+            QR</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Dynamic UPI Payment & Order Confirmation -->
+      <div data-checkout-step="4" style="display: none;">
+        <div id="chkPaymentPanel"></div>
       </div>
     </div>
   </div>
@@ -3064,17 +3523,25 @@
         handlePlaceholder: "Instagram profile URL — configure in SITE_CONFIG.instagram.url",
         url: "",
         gallery: [
-          { domain: "Jewellery", caption: "Heritage details", image: "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=800&q=85", alt: "Traditional Indian gold bangles" },
-          { domain: "Gift Hampers", caption: "Curated boxes", image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=85", alt: "Ribbon-wrapped gift hamper" },
-          { domain: "Candles", caption: "Evening glow", image: "https://images.unsplash.com/photo-1634588375890-6597ac4c1de4?auto=format&fit=crop&w=800&q=85", alt: "Candle styled with dried botanicals" },
-          { domain: "Packaging", caption: "Wrapped in warmth", image: "https://images.unsplash.com/photo-1764385827344-079d60aa9b8d?auto=format&fit=crop&w=800&q=85", alt: "Luxury gift wrapping table" },
-          { domain: "Jewellery", caption: "Delicate accents", image: "https://images.unsplash.com/photo-1792496834194-d4c447ee2855?auto=format&fit=crop&w=800&q=85", alt: "Gold earrings and pendant display" },
-          { domain: "Candles", caption: "Serene corners", image: "https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&w=800&q=85", alt: "Ivory glass candle jar" }
+          { domain: "Gift Hampers", caption: "Royal peacock festive tray", image: "IMG_0713.PNG", alt: "Signature Premarash royal peacock hamper wrapped in gold tulle" },
+          { domain: "Gift Hampers", caption: "Blush floral basket", image: "IMG_0716.PNG", alt: "Premarash blush rose floral wicker basket" },
+          { domain: "Gift Hampers", caption: "Sage keepsake box", image: "IMG_0715.PNG", alt: "Premarash sage knit polo and timepiece hamper" },
+          { domain: "Gift Hampers", caption: "Organza celebration crate", image: "IMG_0712.PNG", alt: "Premarash wooden hamper crate draped in pink organza" },
+          { domain: "Jewellery", caption: "Heritage gold accents", image: "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=800&q=85", alt: "Traditional Indian gold bangles" },
+          { domain: "Candles", caption: "Evening glow", image: "https://images.unsplash.com/photo-1634588375890-6597ac4c1de4?auto=format&fit=crop&w=800&q=85", alt: "Candle styled with dried botanicals" }
         ]
       },
       api: {
         products: "/api/get-products",
-        submitEnquiry: "/api/submit-enquiry"
+        submitEnquiry: "/api/submit-enquiry",
+        customerAuth: "/api/customer-auth",
+        customerAccount: "/api/customer-account",
+        createOrder: "/api/create-order",
+        customerOrders: "/api/customer-orders"
+      },
+      shipping: {
+        freeThreshold: 999,
+        standardFee: 79
       },
       budgets: [
         { id: "under-499", label: "Under ₹499", min: 0, max: 499 },
@@ -3083,14 +3550,14 @@
         { id: "2000-plus", label: "₹2,000 and Above", min: 2000, max: Infinity }
       ],
       occasions: [
-        { name: "Birthday", subtitle: "Jewellery, Hampers & Candles", image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80" },
+        { name: "Birthday", subtitle: "Jewellery, Hampers & Candles", image: "IMG_0716.PNG" },
         { name: "Anniversary", subtitle: "Timeless Keepsakes", image: "https://images.unsplash.com/photo-1702721024418-704992dc3ec7?auto=format&fit=crop&w=700&q=80" },
         { name: "Wedding & Engagement", subtitle: "Heritage Elegance", image: "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=700&q=80" },
-        { name: "Festivals", subtitle: "Warmth & Celebration", image: "https://images.unsplash.com/photo-1578767276337-6d606f66114e?auto=format&fit=crop&w=700&q=80" },
+        { name: "Festivals", subtitle: "Warmth & Celebration", image: "IMG_0713.PNG" },
         { name: "Housewarming", subtitle: "Light & Ambience", image: "https://images.unsplash.com/photo-1619695662967-3e739a597f47?auto=format&fit=crop&w=700&q=80" },
-        { name: "Corporate Gifting", subtitle: "Refined Appreciation", image: "https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&w=700&q=80" },
-        { name: "Thank You", subtitle: "Gracious Gestures", image: "https://images.unsplash.com/photo-1612195325560-9d241f1e25cc?auto=format&fit=crop&w=700&q=80" },
-        { name: "Just Because", subtitle: "Little Surprises", image: "https://images.unsplash.com/photo-1628255542249-bcda6d597875?auto=format&fit=crop&w=700&q=80" }
+        { name: "Corporate Gifting", subtitle: "Refined Appreciation", image: "IMG_0715.PNG" },
+        { name: "Thank You", subtitle: "Gracious Gestures", image: "IMG_0712.PNG" },
+        { name: "Just Because", subtitle: "Little Surprises", image: "IMG_0714.PNG" }
       ],
       recipients: ["Gifts for Her", "Gifts for Him", "Gifts for Couples", "Gifts for Friends", "Gifts for Family", "Corporate & Clients"],
       faqs: [
@@ -3120,6 +3587,18 @@
       },
       wishlist: new Set(JSON.parse(localStorage.getItem("premarash_wishlist_v1") || "[]")),
       cart: JSON.parse(localStorage.getItem("premarash_cart_v1") || "[]"),
+      auth: JSON.parse(localStorage.getItem("premarash_customer_session_v1") || "null"),
+      addresses: [],
+      orders: [],
+      pendingCheckoutAfterAuth: false,
+      recoveryToken: "",
+      checkout: {
+        step: 1,
+        selectedAddressId: "",
+        idempotencyKey: "",
+        activeOrder: null,
+        paymentQr: null
+      },
       modalProductId: null,
       modalQty: 1
     };
@@ -3706,12 +4185,32 @@
     function addToCart(productId, qty = 1) {
       const p = state.products.find((x) => x.id === productId);
       if (!p) return;
+      if (p.stock_status === "out_of_stock") {
+        showToast(`"${p.name}" is currently unavailable.`);
+        return;
+      }
+      const maxStock = p.stock_quantity !== null && p.stock_quantity !== undefined ? Number(p.stock_quantity) : 99;
       const existing = state.cart.find((c) => c.product_id === productId);
-      if (existing) existing.quantity += qty;
+      const nextQty = (existing ? existing.quantity : 0) + qty;
+      if (nextQty > maxStock) {
+        showToast(`Only ${maxStock} unit(s) available for "${p.name}".`);
+        return;
+      }
+      if (existing) existing.quantity = nextQty;
       else state.cart.push({ product_id: p.id, name: p.name, category: p.category_name, unit_price: p.price, image: p.featured_image || p.images?.[0] || "", quantity: qty });
       localStorage.setItem("premarash_cart_v1", JSON.stringify(state.cart));
       updateCartUI();
       showToast(`Added "${p.name}" to your bag.`);
+    }
+
+    function computeClientCartEstimate() {
+      const subtotal = state.cart.reduce((s, i) => {
+        const live = state.products.find((p) => p.id === i.product_id);
+        const price = live?.price ?? i.unit_price;
+        return s + (price ? Number(price) * i.quantity : 0);
+      }, 0);
+      const shipping = subtotal > 0 && subtotal < SITE_CONFIG.shipping.freeThreshold ? SITE_CONFIG.shipping.standardFee : 0;
+      return { subtotal, shipping, total: subtotal + shipping };
     }
 
     function updateCartUI() {
@@ -3733,18 +4232,23 @@
       }
 
       wrap.style.display = "flex";
-      const subtotal = state.cart.reduce((s, i) => s + (i.unit_price ? Number(i.unit_price) * i.quantity : 0), 0);
-      document.getElementById("cartSubtotal").textContent = formatINR(subtotal) || "₹0";
+      const est = computeClientCartEstimate();
+      document.getElementById("cartSubtotal").textContent = formatINR(est.subtotal) || "₹0";
+      document.getElementById("cartShipping").textContent = est.shipping === 0 ? "Free" : formatINR(est.shipping);
+      document.getElementById("cartTotal").textContent = formatINR(est.total) || "₹0";
       document.getElementById("cartWaBtn").href = buildWhatsappUrl(
-        `Hello PREMARASH! Order Request:\n` + state.cart.map((i) => `- ${i.name} x ${i.quantity} (${formatINR(i.unit_price) || "Enquire"})`).join("\n") + `\nEstimated Subtotal: ${formatINR(subtotal) || "Enquire"}`
+        `Hello PREMARASH! Bag Enquiry:\n` + state.cart.map((i) => `- ${i.name} x ${i.quantity} (${formatINR(i.unit_price) || "Enquire"})`).join("\n") + `\nEstimated Total: ${formatINR(est.total) || "Enquire"}`
       );
 
-      list.innerHTML = state.cart.map((item, idx) => `
+      list.innerHTML = state.cart.map((item, idx) => {
+        const live = state.products.find((p) => p.id === item.product_id);
+        const unitPrice = live?.price ?? item.unit_price;
+        return `
         <div class="drawer-item">
           <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />
           <div>
             <div style="font-family:var(--font-serif);font-size:1.12rem;">${escapeHtml(item.name)}</div>
-            <div style="font-size:0.84rem;color:var(--forest);">${escapeHtml(formatINR(item.unit_price) || "Enquire")}</div>
+            <div style="font-size:0.84rem;color:var(--forest);">${escapeHtml(formatINR(unitPrice) || "Enquire")}</div>
             <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.35rem;">
               <button type="button" data-cart-dec="${idx}" style="width:24px;height:24px;border:1px solid var(--gold-hairline);background:#fff;cursor:pointer;">−</button>
               <span style="font-size:0.84rem;">${item.quantity}</span>
@@ -3753,7 +4257,8 @@
           </div>
           <button type="button" data-cart-rm="${idx}" style="background:none;border:none;cursor:pointer;padding:0.35rem;" aria-label="Remove">✕</button>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       list.querySelectorAll("[data-cart-dec]").forEach((b) => b.addEventListener("click", () => {
         const i = Number(b.dataset.cartDec);
@@ -3762,7 +4267,15 @@
         updateCartUI();
       }));
       list.querySelectorAll("[data-cart-inc]").forEach((b) => b.addEventListener("click", () => {
-        state.cart[Number(b.dataset.cartInc)].quantity += 1;
+        const i = Number(b.dataset.cartInc);
+        const item = state.cart[i];
+        const live = state.products.find((p) => p.id === item.product_id);
+        const maxStock = live?.stock_quantity !== null && live?.stock_quantity !== undefined ? Number(live.stock_quantity) : 99;
+        if (item.quantity + 1 > maxStock) {
+          showToast(`Only ${maxStock} unit(s) available for "${item.name}".`);
+          return;
+        }
+        item.quantity += 1;
         localStorage.setItem("premarash_cart_v1", JSON.stringify(state.cart));
         updateCartUI();
       }));
@@ -3771,6 +4284,730 @@
         localStorage.setItem("premarash_cart_v1", JSON.stringify(state.cart));
         updateCartUI();
       }));
+    }
+
+    /* ==========================================================================
+       CUSTOMER AUTHENTICATION, ACCOUNT DASHBOARD & MULTI-STEP UPI CHECKOUT
+       ========================================================================== */
+    function saveAuthSession(sessionObj) {
+      state.auth = sessionObj;
+      if (sessionObj) localStorage.setItem("premarash_customer_session_v1", JSON.stringify(sessionObj));
+      else localStorage.removeItem("premarash_customer_session_v1");
+      syncAccountHeaderUI();
+    }
+
+    function syncAccountHeaderUI() {
+      const label = document.getElementById("accountBtnLabel");
+      const mobBtn = document.getElementById("mobileAccountBtn");
+      if (state.auth?.access_token) {
+        const fullName = state.auth.customer?.full_name || state.auth.user?.user_metadata?.full_name || "Account";
+        const first = String(fullName).trim().split(/\s+/)[0];
+        if (label) label.textContent = first;
+        if (mobBtn) mobBtn.textContent = `My Account (${first})`;
+      } else {
+        if (label) label.textContent = "Sign In";
+        if (mobBtn) mobBtn.textContent = "My Account / Sign In";
+      }
+    }
+
+    async function customerApiFetch(url, options = {}, retried = false) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (state.auth?.access_token) headers.Authorization = `Bearer ${state.auth.access_token}`;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401 && !retried && state.auth?.refresh_token) {
+        try {
+          const refRes = await fetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "refresh", refresh_token: state.auth.refresh_token })
+          });
+          const refData = await refRes.json();
+          if (refRes.ok && refData.access_token) {
+            saveAuthSession({ ...state.auth, ...refData });
+            return customerApiFetch(url, options, true);
+          }
+        } catch { /* fall through */ }
+        saveAuthSession(null);
+      }
+
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("is-open");
+      el.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("is-open");
+      el.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function switchAuthTab(tabName) {
+      document.querySelectorAll("#authTabs .modal-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.authTab === tabName));
+      document.querySelectorAll("[data-auth-panel]").forEach((p) => {
+        p.style.display = p.dataset.authPanel === tabName ? "block" : "none";
+      });
+      document.getElementById("authTabs").style.display = tabName === "reset" ? "none" : "flex";
+    }
+
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      openModal("authModal");
+    }
+
+    async function openAccountModal(tab = "orders") {
+      if (!state.auth?.access_token) { openAuthModal("login"); return; }
+      openModal("accountModal");
+      switchAccountTab(tab);
+      await refreshCustomerData();
+    }
+
+    function switchAccountTab(tabName) {
+      document.querySelectorAll("#accountTabs .modal-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.accTab === tabName));
+      document.querySelectorAll("[data-acc-panel]").forEach((p) => {
+        p.style.display = p.dataset.accPanel === tabName ? "block" : "none";
+      });
+    }
+
+    async function refreshCustomerData() {
+      try {
+        const [accData, ordData] = await Promise.all([
+          customerApiFetch(SITE_CONFIG.api.customerAccount),
+          customerApiFetch(SITE_CONFIG.api.customerOrders)
+        ]);
+        if (accData.profile) {
+          saveAuthSession({ ...state.auth, customer: accData.profile });
+          document.getElementById("profName").value = accData.profile.full_name || "";
+          document.getElementById("profEmail").value = accData.profile.email || state.auth.user?.email || "";
+          document.getElementById("profPhone").value = accData.profile.phone || "";
+        }
+        state.addresses = accData.addresses || [];
+        state.orders = ordData.orders || [];
+        renderAccountAddresses();
+        renderAccountOrders();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderAccountAddresses() {
+      const wrap = document.getElementById("accountAddressesList");
+      if (!wrap) return;
+      if (!state.addresses.length) {
+        wrap.innerHTML = `<p class="lead-copy" style="font-size:0.9rem;">No saved delivery addresses yet.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.addresses.map((a) => `
+        <div class="address-card">
+          <div>
+            <strong>${escapeHtml(a.full_name)}</strong> ${a.is_default ? '<span class="status-pill status-pill--paid" style="margin-left:0.4rem;">Default</span>' : ""}
+            <div style="font-size:0.86rem;color:var(--ink-muted);margin-top:0.2rem;">
+              ${escapeHtml(a.house_flat)}, ${escapeHtml(a.street_area)}${a.landmark ? `, ${escapeHtml(a.landmark)}` : ""}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}
+            </div>
+            <div style="font-size:0.82rem;color:var(--forest);margin-top:0.15rem;">Phone: ${escapeHtml(a.phone)}</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            ${!a.is_default ? `<button type="button" class="btn btn-outline" style="padding:0.45rem 0.8rem;font-size:0.68rem;" data-def-addr="${escapeHtml(a.id)}">Set Default</button>` : ""}
+            <button type="button" class="btn btn-outline" style="padding:0.45rem 0.8rem;font-size:0.68rem;color:#A03A34;border-color:rgba(160,58,52,0.35);" data-del-addr="${escapeHtml(a.id)}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-def-addr]").forEach((b) => b.addEventListener("click", async () => {
+        await customerApiFetch(SITE_CONFIG.api.customerAccount, {
+          method: "PATCH",
+          body: JSON.stringify({ address_id: b.dataset.defAddr, set_default_only: true })
+        });
+        await refreshCustomerData();
+        showToast("Default address updated.");
+      }));
+      wrap.querySelectorAll("[data-del-addr]").forEach((b) => b.addEventListener("click", async () => {
+        await customerApiFetch(`${SITE_CONFIG.api.customerAccount}?address_id=${encodeURIComponent(b.dataset.delAddr)}`, { method: "DELETE" });
+        await refreshCustomerData();
+        showToast("Address removed.");
+      }));
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "paid" || status === "delivered") return "status-pill status-pill--paid";
+      if (status === "failed" || status === "cancelled") return "status-pill status-pill--failed";
+      return "status-pill status-pill--pending";
+    }
+
+    function renderAccountOrders() {
+      const wrap = document.getElementById("accountOrdersList");
+      if (!wrap) return;
+      if (!state.orders.length) {
+        wrap.innerHTML = `<p class="lead-copy" style="font-size:0.92rem;">You haven't placed any orders yet.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = state.orders.map((o) => {
+        const itemsText = (o.order_items || []).map((i) => `${i.product_name} × ${i.quantity}`).join(", ");
+        const addr = o.shipping_address || {};
+        const addrLine = addr.house_flat ? `${addr.house_flat}, ${addr.street_area}, ${addr.city} — ${addr.pin_code}` : "—";
+        const canResumePay = ["pending", "pending_verification", "failed"].includes(o.payment_status) && o.status !== "cancelled";
+        return `
+          <div class="order-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <div>
+                <strong style="font-family:var(--font-serif);font-size:1.25rem;color:var(--forest);">${escapeHtml(o.order_number)}</strong>
+                <span style="font-size:0.78rem;color:var(--ink-muted);margin-left:0.6rem;">${new Date(o.created_at).toLocaleString()}</span>
+              </div>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <span class="${getStatusBadgeClass(o.status)}">Order: ${escapeHtml(String(o.status).replace(/_/g, " "))}</span>
+                <span class="${getStatusBadgeClass(o.payment_status)}">Payment: ${escapeHtml(String(o.payment_status).replace(/_/g, " "))}</span>
+              </div>
+            </div>
+            <div style="font-size:0.88rem;color:var(--ink);">${escapeHtml(itemsText || "Order items")}</div>
+            <div style="font-size:0.82rem;color:var(--ink-muted);">Delivery: ${escapeHtml(addrLine)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding-top:0.5rem;border-top:1px solid var(--hairline);">
+              <div>
+                <strong style="color:var(--forest);">Total: ${escapeHtml(formatINR(o.final_amount || o.subtotal) || "₹0")}</strong>
+                ${o.utr_reference ? `<span style="font-size:0.78rem;color:var(--ink-muted);margin-left:0.75rem;">UTR: ${escapeHtml(o.utr_reference)}</span>` : ""}
+              </div>
+              ${canResumePay ? `<button type="button" class="btn btn-outline" style="padding:0.45rem 0.9rem;font-size:0.7rem;" data-resume-order="${escapeHtml(o.id)}">Pay / Submit UTR</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("[data-resume-order]").forEach((btn) => btn.addEventListener("click", async () => {
+        try {
+          const data = await customerApiFetch(`${SITE_CONFIG.api.customerOrders}?order_id=${encodeURIComponent(btn.dataset.resumeOrder)}`);
+          closeModal("accountModal");
+          state.checkout.activeOrder = data.order;
+          state.checkout.paymentQr = data.payment_qr;
+          openModal("checkoutModal");
+          setCheckoutStep(4);
+          renderCheckoutPaymentPanel();
+        } catch (err) {
+          showToast(err.message);
+        }
+      }));
+    }
+
+    function setCheckoutStep(step) {
+      state.checkout.step = step;
+      document.querySelectorAll("[data-step-ind]").forEach((ind) => {
+        const n = Number(ind.dataset.stepInd);
+        ind.classList.toggle("is-active", n === step);
+        ind.classList.toggle("is-done", n < step);
+      });
+      document.querySelectorAll("[data-checkout-step]").forEach((panel) => {
+        panel.style.display = Number(panel.dataset.checkoutStep) === step ? "block" : "none";
+      });
+    }
+
+    async function startCheckout() {
+      if (!state.cart.length) { showToast("Your shopping bag is empty."); return; }
+      document.getElementById("cartDrawer")?.classList.remove("is-open");
+
+      if (!state.auth?.access_token) {
+        state.pendingCheckoutAfterAuth = true;
+        showToast("Please sign in or register to complete checkout.");
+        openAuthModal("login");
+        return;
+      }
+
+      state.checkout.idempotencyKey = `prm-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      state.checkout.activeOrder = null;
+      state.checkout.paymentQr = null;
+
+      await refreshCustomerData();
+
+      document.getElementById("chkName").value = state.auth.customer?.full_name || "";
+      document.getElementById("chkPhone").value = state.auth.customer?.phone || "";
+      document.getElementById("chkEmail").value = state.auth.customer?.email || state.auth.user?.email || "";
+
+      renderCheckoutSavedAddresses();
+      setCheckoutStep(1);
+      openModal("checkoutModal");
+    }
+
+    function renderCheckoutSavedAddresses() {
+      const box = document.getElementById("chkSavedAddresses");
+      if (!box) return;
+      if (!state.addresses.length) { box.innerHTML = ""; return; }
+
+      const def = state.addresses.find((a) => a.is_default) || state.addresses[0];
+      if (!state.checkout.selectedAddressId && def) {
+        state.checkout.selectedAddressId = def.id;
+        fillCheckoutAddressFields(def);
+      }
+
+      box.innerHTML = `<div class="form-label">Saved Delivery Addresses</div>` + state.addresses.map((a) => `
+        <button type="button" class="address-card ${state.checkout.selectedAddressId === a.id ? "is-selected" : ""}" style="width:100%;text-align:left;cursor:pointer;" data-pick-chk-addr="${escapeHtml(a.id)}">
+          <div>
+            <strong>${escapeHtml(a.full_name)}</strong> (${escapeHtml(a.phone)})
+            <div style="font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(a.house_flat)}, ${escapeHtml(a.street_area)}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}</div>
+          </div>
+          ${a.is_default ? '<span class="status-pill status-pill--paid">Default</span>' : ""}
+        </button>
+      `).join("");
+
+      box.querySelectorAll("[data-pick-chk-addr]").forEach((btn) => btn.addEventListener("click", () => {
+        const chosen = state.addresses.find((a) => a.id === btn.dataset.pickChkAddr);
+        if (chosen) {
+          state.checkout.selectedAddressId = chosen.id;
+          fillCheckoutAddressFields(chosen);
+          renderCheckoutSavedAddresses();
+        }
+      }));
+    }
+
+    function fillCheckoutAddressFields(addr) {
+      document.getElementById("chkHouse").value = addr.house_flat || "";
+      document.getElementById("chkStreet").value = addr.street_area || "";
+      document.getElementById("chkLandmark").value = addr.landmark || "";
+      document.getElementById("chkCity").value = addr.city || "";
+      document.getElementById("chkState").value = addr.state || "";
+      document.getElementById("chkPin").value = addr.pin_code || "";
+      document.getElementById("chkInstructions").value = addr.delivery_instructions || "";
+    }
+
+    function renderCheckoutSummary() {
+      const est = computeClientCartEstimate();
+      const addrLine = `${document.getElementById("chkHouse").value.trim()}, ${document.getElementById("chkStreet").value.trim()}, ${document.getElementById("chkCity").value.trim()}, ${document.getElementById("chkState").value.trim()} — ${document.getElementById("chkPin").value.trim()}`;
+
+      document.getElementById("chkSummaryContent").innerHTML = `
+        <div style="padding:1rem;background:var(--ivory);border:1px solid var(--gold-hairline);">
+          <div class="form-label" style="margin-bottom:0.5rem;">Items (${state.cart.reduce((s, i) => s + i.quantity, 0)})</div>
+          ${state.cart.map((i) => `
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;padding:0.25rem 0;">
+              <span>${escapeHtml(i.name)} × ${i.quantity}</span>
+              <strong>${escapeHtml(formatINR((i.unit_price || 0) * i.quantity) || "—")}</strong>
+            </div>
+          `).join("")}
+          <div style="margin-top:0.65rem;padding-top:0.65rem;border-top:1px solid var(--hairline);font-size:0.88rem;display:flex;flex-direction:column;gap:0.25rem;">
+            <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${escapeHtml(formatINR(est.subtotal) || "₹0")}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Shipping</span><span>${est.shipping === 0 ? "Free" : escapeHtml(formatINR(est.shipping))}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:1.08rem;color:var(--forest);padding-top:0.3rem;"><strong>Payable Total (verified by server)</strong><strong>${escapeHtml(formatINR(est.total) || "₹0")}</strong></div>
+          </div>
+        </div>
+        <div style="padding:1rem;background:var(--ivory);border:1px solid var(--gold-hairline);font-size:0.88rem;">
+          <div class="form-label" style="margin-bottom:0.3rem;">Deliver To</div>
+          <div><strong>${escapeHtml(document.getElementById("chkName").value.trim())}</strong> • ${escapeHtml(document.getElementById("chkPhone").value.trim())}</div>
+          <div style="color:var(--ink-muted);margin-top:0.2rem;">${escapeHtml(addrLine)}</div>
+        </div>
+      `;
+    }
+
+    function renderCheckoutPaymentPanel() {
+      const o = state.checkout.activeOrder;
+      const qr = state.checkout.paymentQr;
+      const panel = document.getElementById("chkPaymentPanel");
+      if (!o || !panel) return;
+
+      const amt = formatINR(o.final_amount || o.subtotal);
+      const addr = o.shipping_address || {};
+      const items = o.order_items || [];
+      const isVerified = o.payment_status === "paid";
+      const isPendingVerif = o.payment_status === "pending_verification";
+
+      panel.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;padding-bottom:0.75rem;border-bottom:1px solid var(--gold-hairline);">
+            <div>
+              <span style="font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);">Order Number</span>
+              <div style="font-family:var(--font-serif);font-size:1.5rem;color:var(--forest);">${escapeHtml(o.order_number)}</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <span class="${getStatusBadgeClass(o.status)}">Order: ${escapeHtml(String(o.status).replace(/_/g, " "))}</span>
+              <span class="${getStatusBadgeClass(o.payment_status)}">Payment: ${escapeHtml(String(o.payment_status).replace(/_/g, " "))}</span>
+            </div>
+          </div>
+
+          ${!isVerified ? `
+            <div class="upi-box">
+              <div class="eyebrow eyebrow--center">UPI Payment</div>
+              <div style="font-family:var(--font-serif);font-size:2rem;color:var(--forest);">${escapeHtml(amt || "₹0")}</div>
+              ${qr?.configured && qr?.qr_data_url ? `
+                <img src="${escapeHtml(qr.qr_data_url)}" alt="Dynamic UPI QR code for ${escapeHtml(o.order_number)}" class="upi-qr-img" />
+                <p style="font-size:0.84rem;color:var(--ink-muted);max-width:44ch;">
+                  Scan using any UPI app (Google Pay, PhonePe, Paytm, BHIM) to pay <strong>${escapeHtml(qr.merchant_name)}</strong> (${escapeHtml(qr.upi_id)}).
+                </p>
+                <a href="${escapeHtml(qr.upi_uri)}" class="btn btn-primary">Pay ${escapeHtml(amt)} using UPI App</a>
+              ` : `
+                <div style="padding:1rem;background:var(--cream);border:1px solid var(--gold-hairline);font-size:0.86rem;color:var(--ink-muted);max-width:46ch;">
+                  <strong>UPI payment setup is incomplete on the server.</strong><br/>
+                  ${escapeHtml(qr?.reason || "Merchant UPI payment settings are not configured on the server yet.")}
+                </div>
+              `}
+            </div>
+
+            <form id="submitUtrForm" style="padding:1.1rem;background:var(--ivory);border:1px solid var(--gold-hairline);" novalidate>
+              <label class="form-label" for="utrInput">
+                ${isPendingVerif ? `Submitted UTR: ${escapeHtml(o.utr_reference)} (Awaiting Admin Verification — Update if needed)` : "After Paying, Enter UPI Transaction Reference / UTR *"}
+              </label>
+              <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:0.5rem;">
+                <input type="text" id="utrInput" class="form-control" style="flex:1;min-width:210px;" value="${escapeHtml(o.utr_reference || "")}" placeholder="e.g., 12-digit UPI Ref / UTR number" required />
+                <button type="submit" class="btn btn-primary" id="submitUtrBtn">Submit UTR for Verification</button>
+              </div>
+              <p id="utrFormMsg" style="font-size:0.82rem;margin-top:0.5rem;color:var(--ink-muted);">
+                Your order remains in <strong>Pending Verification</strong> until our team confirms receipt of the payment.
+              </p>
+            </form>
+          ` : `
+            <div style="padding:1rem;background:#E2F1E6;border:1px solid #9BC5A7;color:#1F512E;">
+              <strong>Payment Verified!</strong> Thank you — your payment has been verified and your order is confirmed.
+            </div>
+          `}
+
+          <div style="padding:1rem;background:var(--ivory);border:1px solid var(--gold-hairline);font-size:0.86rem;">
+            <div class="form-label" style="margin-bottom:0.35rem;">Order Confirmation Summary</div>
+            <div><strong>Items:</strong> ${escapeHtml(items.map((i) => `${i.product_name} × ${i.quantity}`).join(", "))}</div>
+            <div><strong>Delivering to:</strong> ${escapeHtml(addr.full_name || "")}, ${escapeHtml(addr.house_flat || "")}, ${escapeHtml(addr.street_area || "")}, ${escapeHtml(addr.city || "")} — ${escapeHtml(addr.pin_code || "")}</div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="viewOrdersAfterCheckoutBtn">View in My Orders</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("viewOrdersAfterCheckoutBtn")?.addEventListener("click", () => {
+        closeModal("checkoutModal");
+        openAccountModal("orders");
+      });
+
+      document.getElementById("submitUtrForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const utr = document.getElementById("utrInput").value.trim();
+        const msgEl = document.getElementById("utrFormMsg");
+        const btn = document.getElementById("submitUtrBtn");
+        btn.disabled = true;
+        try {
+          const res = await customerApiFetch(SITE_CONFIG.api.customerOrders, {
+            method: "POST",
+            body: JSON.stringify({ order_id: o.id, utr_reference: utr })
+          });
+          state.checkout.activeOrder.payment_status = res.payment_status;
+          state.checkout.activeOrder.utr_reference = res.utr_reference;
+          renderCheckoutPaymentPanel();
+          showToast("UTR submitted for verification.");
+        } catch (err) {
+          msgEl.style.color = "#A03A34";
+          msgEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function initEcommerceFlows() {
+      // Auth modal controls
+      document.getElementById("openAccountBtn")?.addEventListener("click", () => openAccountModal("orders"));
+      document.getElementById("mobileAccountBtn")?.addEventListener("click", () => {
+        document.getElementById("mobileDrawer")?.classList.remove("is-open");
+        openAccountModal("orders");
+      });
+      document.getElementById("closeAuthModalBtn")?.addEventListener("click", () => closeModal("authModal"));
+      document.getElementById("closeAccountModalBtn")?.addEventListener("click", () => closeModal("accountModal"));
+      document.getElementById("closeCheckoutModalBtn")?.addEventListener("click", () => closeModal("checkoutModal"));
+
+      document.querySelectorAll("#authTabs .modal-tab").forEach((b) => b.addEventListener("click", () => switchAuthTab(b.dataset.authTab)));
+      document.querySelectorAll("#accountTabs .modal-tab").forEach((b) => b.addEventListener("click", () => switchAccountTab(b.dataset.accTab)));
+
+      document.getElementById("proceedCheckoutBtn")?.addEventListener("click", startCheckout);
+
+      // Customer Login
+      document.getElementById("customerLoginForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("loginFormMsg");
+        const btn = document.getElementById("loginSubmitBtn");
+        msg.textContent = "";
+        btn.disabled = true;
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "login",
+              email: document.getElementById("loginEmailInput").value.trim(),
+              password: document.getElementById("loginPasswordInput").value
+            })
+          });
+          saveAuthSession(data);
+          closeModal("authModal");
+          showToast(`Welcome back, ${data.customer?.full_name || "Guest"}!`);
+          if (state.pendingCheckoutAfterAuth) {
+            state.pendingCheckoutAfterAuth = false;
+            await startCheckout();
+          }
+        } catch (err) {
+          msg.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Customer Registration
+      document.getElementById("customerSignupForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("signupFormMsg");
+        const btn = document.getElementById("signupSubmitBtn");
+        msg.style.color = "#A03A34";
+        msg.textContent = "";
+        btn.disabled = true;
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "signup",
+              full_name: document.getElementById("regNameInput").value.trim(),
+              email: document.getElementById("regEmailInput").value.trim(),
+              phone: document.getElementById("regPhoneInput").value.trim(),
+              password: document.getElementById("regPassInput").value,
+              redirect_to: window.location.origin + window.location.pathname
+            })
+          });
+          if (data.requires_verification) {
+            msg.style.color = "var(--forest)";
+            msg.textContent = data.message;
+          } else {
+            saveAuthSession(data);
+            closeModal("authModal");
+            showToast("Account created!");
+            if (state.pendingCheckoutAfterAuth) {
+              state.pendingCheckoutAfterAuth = false;
+              await startCheckout();
+            }
+          }
+        } catch (err) {
+          msg.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Forgot Password
+      document.getElementById("customerForgotForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("forgotFormMsg");
+        msg.style.color = "var(--forest)";
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "forgot-password",
+              email: document.getElementById("forgotEmailInput").value.trim(),
+              redirect_to: window.location.origin + window.location.pathname
+            })
+          });
+          msg.textContent = data.message;
+        } catch (err) {
+          msg.style.color = "#A03A34";
+          msg.textContent = err.message;
+        }
+      });
+
+      // Reset Password from Email Link
+      document.getElementById("customerResetForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("resetFormMsg");
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "reset-password",
+              access_token: state.recoveryToken,
+              new_password: document.getElementById("resetNewPassInput").value
+            })
+          });
+          msg.style.color = "var(--forest)";
+          msg.textContent = data.message;
+          state.recoveryToken = "";
+          setTimeout(() => switchAuthTab("login"), 1200);
+        } catch (err) {
+          msg.style.color = "#A03A34";
+          msg.textContent = err.message;
+        }
+      });
+
+      // Account Dashboard Actions
+      document.getElementById("customerLogoutBtn")?.addEventListener("click", () => {
+        saveAuthSession(null);
+        state.addresses = [];
+        state.orders = [];
+        closeModal("accountModal");
+        showToast("Signed out.");
+      });
+
+      document.getElementById("editProfileForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("profMsg");
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAccount, {
+            method: "PATCH",
+            body: JSON.stringify({
+              resource: "profile",
+              full_name: document.getElementById("profName").value.trim(),
+              phone: document.getElementById("profPhone").value.trim()
+            })
+          });
+          saveAuthSession({ ...state.auth, customer: data.profile });
+          msg.style.color = "var(--forest)";
+          msg.textContent = "Profile updated.";
+        } catch (err) {
+          msg.style.color = "#A03A34";
+          msg.textContent = err.message;
+        }
+      });
+
+      document.getElementById("changePasswordForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("passMsg");
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "change-password",
+              current_password: document.getElementById("curPassInput").value,
+              new_password: document.getElementById("newPassInput").value
+            })
+          });
+          msg.style.color = "var(--forest)";
+          msg.textContent = data.message;
+          e.target.reset();
+        } catch (err) {
+          msg.style.color = "#A03A34";
+          msg.textContent = err.message;
+        }
+      });
+
+      document.getElementById("newAddressForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("addrFormMsg");
+        try {
+          await customerApiFetch(SITE_CONFIG.api.customerAccount, {
+            method: "POST",
+            body: JSON.stringify({
+              full_name: document.getElementById("addrName").value.trim(),
+              phone: document.getElementById("addrPhone").value.trim(),
+              house_flat: document.getElementById("addrHouse").value.trim(),
+              street_area: document.getElementById("addrStreet").value.trim(),
+              landmark: document.getElementById("addrLandmark").value.trim(),
+              city: document.getElementById("addrCity").value.trim(),
+              state: document.getElementById("addrState").value.trim(),
+              pin_code: document.getElementById("addrPin").value.trim(),
+              delivery_instructions: document.getElementById("addrNotes").value.trim(),
+              is_default: document.getElementById("addrDefault").checked
+            })
+          });
+          e.target.reset();
+          msg.style.color = "var(--forest)";
+          msg.textContent = "Address saved.";
+          await refreshCustomerData();
+        } catch (err) {
+          msg.style.color = "#A03A34";
+          msg.textContent = err.message;
+        }
+      });
+
+      // Multi-Step Checkout Navigation
+      document.getElementById("chkNext1Btn")?.addEventListener("click", () => {
+        const name = document.getElementById("chkName").value.trim();
+        const phone = document.getElementById("chkPhone").value.replace(/\D/g, "");
+        const email = document.getElementById("chkEmail").value.trim();
+        const errEl = document.getElementById("chkErr1");
+        errEl.textContent = "";
+        if (name.length < 2) { errEl.textContent = "Please enter your full name."; return; }
+        if (!/^(91|0)?[6-9][0-9]{9}$/.test(phone)) { errEl.textContent = "Please enter a valid 10-digit Indian mobile number."; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Please enter a valid email address."; return; }
+        setCheckoutStep(2);
+      });
+
+      document.getElementById("chkBack2Btn")?.addEventListener("click", () => setCheckoutStep(1));
+      document.getElementById("chkNext2Btn")?.addEventListener("click", () => {
+        const house = document.getElementById("chkHouse").value.trim();
+        const street = document.getElementById("chkStreet").value.trim();
+        const city = document.getElementById("chkCity").value.trim();
+        const stateVal = document.getElementById("chkState").value.trim();
+        const pin = document.getElementById("chkPin").value.trim();
+        const errEl = document.getElementById("chkErr2");
+        errEl.textContent = "";
+        if (!house || !street || !city || !stateVal) { errEl.textContent = "Please complete all required address fields."; return; }
+        if (!/^[1-9][0-9]{5}$/.test(pin)) { errEl.textContent = "Please enter a valid 6-digit Indian PIN code."; return; }
+        renderCheckoutSummary();
+        setCheckoutStep(3);
+      });
+
+      document.getElementById("chkBack3Btn")?.addEventListener("click", () => setCheckoutStep(2));
+      document.getElementById("chkPlaceOrderBtn")?.addEventListener("click", async () => {
+        const errEl = document.getElementById("chkErr3");
+        const btn = document.getElementById("chkPlaceOrderBtn");
+        errEl.textContent = "";
+        btn.disabled = true;
+        btn.textContent = "Placing Order...";
+
+        try {
+          const data = await customerApiFetch(SITE_CONFIG.api.createOrder, {
+            method: "POST",
+            body: JSON.stringify({
+              customer_details: {
+                full_name: document.getElementById("chkName").value.trim(),
+                phone: document.getElementById("chkPhone").value.trim(),
+                email: document.getElementById("chkEmail").value.trim()
+              },
+              delivery_address: {
+                house_flat: document.getElementById("chkHouse").value.trim(),
+                street_area: document.getElementById("chkStreet").value.trim(),
+                landmark: document.getElementById("chkLandmark").value.trim(),
+                city: document.getElementById("chkCity").value.trim(),
+                state: document.getElementById("chkState").value.trim(),
+                pin_code: document.getElementById("chkPin").value.trim(),
+                delivery_instructions: document.getElementById("chkInstructions").value.trim()
+              },
+              save_address: document.getElementById("chkSaveAddr").checked,
+              items: state.cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity, variant: i.variant || "" })),
+              notes: document.getElementById("chkInstructions").value.trim(),
+              idempotency_key: state.checkout.idempotencyKey
+            })
+          });
+
+          state.checkout.activeOrder = data.order;
+          state.checkout.paymentQr = data.payment_qr;
+          state.cart = [];
+          localStorage.setItem("premarash_cart_v1", "[]");
+          updateCartUI();
+          setCheckoutStep(4);
+          renderCheckoutPaymentPanel();
+          loadCatalogue(); // Refresh live stock counts
+        } catch (err) {
+          errEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Confirm Order & Generate UPI QR";
+        }
+      });
+
+      // Handle Supabase Email Recovery / Verification hash tokens
+      if (window.location.hash && window.location.hash.includes("access_token=")) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const type = hashParams.get("type");
+        const token = hashParams.get("access_token");
+        if (type === "recovery" && token) {
+          state.recoveryToken = token;
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          openAuthModal("reset");
+        } else if (type === "signup" && token) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          showToast("Email verified! Please sign in to your PREMARASH account.");
+          openAuthModal("login");
+        }
+      }
+
+      syncAccountHeaderUI();
     }
 
     /* ==========================================================================
@@ -3859,45 +5096,6 @@
       document.getElementById("resetEnquiryBtn")?.addEventListener("click", () => {
         form?.reset();
         statusBox?.classList.remove("is-visible");
-      });
-
-      // Cart Order Request Submission
-      const cartForm = document.getElementById("cartOrderForm");
-      const cartFeedback = document.getElementById("cartOrderFeedback");
-      cartForm?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const cName = document.getElementById("cartCustName").value.trim();
-        const cContact = document.getElementById("cartCustContact").value.trim();
-        const cNotes = document.getElementById("cartCustNotes").value.trim();
-        if (!cName || !cContact) { showToast("Please enter your name and email/phone."); return; }
-
-        cartFeedback.style.display = "block";
-        cartFeedback.textContent = "Submitting order request...";
-        try {
-          const res = await fetch(SITE_CONFIG.api.submitEnquiry, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              enquiry_type: "order_request",
-              name: cName,
-              contact_info: cContact,
-              product_interest: state.cart.map((i) => i.category).filter(Boolean).join(", "),
-              requested_products: state.cart,
-              quantity: String(state.cart.reduce((s, i) => s + i.quantity, 0)),
-              message: cNotes || "Order request submitted from Shopping Bag."
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Submission failed.");
-
-          cartFeedback.textContent = `Order request ${data.order_number || ""} recorded! Our team will reach out shortly to confirm.`;
-          state.cart = [];
-          localStorage.setItem("premarash_cart_v1", "[]");
-          cartForm.reset();
-          setTimeout(() => updateCartUI(), 1800);
-        } catch (err) {
-          cartFeedback.textContent = `Unable to reach server (${err.message}). Please use "Send Bag via WhatsApp" below.`;
-        }
       });
     }
 
@@ -4053,6 +5251,9 @@
         if (e.key === "Escape") {
           closeProd();
           closeSearch();
+          closeModal("authModal");
+          closeModal("accountModal");
+          closeModal("checkoutModal");
           toggleDrawer("wishlistDrawer", false);
           toggleDrawer("cartDrawer", false);
           toggleDrawer("mobileDrawer", false);
@@ -4076,6 +5277,7 @@
       initBrandChrome();
       renderStaticGrids();
       initInteractions();
+      initEcommerceFlows();
       initEnquiryForms();
       updateWishlistUI();
       updateCartUI();
