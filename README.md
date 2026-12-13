@@ -9,19 +9,21 @@ premarash/
 ├── index.html                        # Public storefront (HTML5 + CSS3 + Vanilla JS)
 ├── admin.html                        # Admin Portal (/admin)
 ├── logo.PNG                          # Brand logo
+├── package.json                      # Dependencies (@supabase/server, @supabase/supabase-js)
+├── .env.example                      # Environment variable template (placeholders only)
 ├── netlify.toml                      # Redirects (/admin, /api/*) & security headers
 ├── supabase/
 │   ├── schema.sql                    # PostgreSQL schema, triggers, RLS, Storage bucket
 │   └── seed.sql                      # Optional starter categories, occasions & sample products
 ├── netlify/
 │   └── functions/
-│       ├── _lib/supabase.mjs         # Shared server-side Supabase REST/Auth helper
-│       ├── get-products.mjs          # Public active catalogue endpoint
-│       ├── submit-enquiry.mjs        # Public enquiry & bag order-request submission
-│       ├── admin-auth.mjs            # Admin login & session verification
-│       ├── manage-products.mjs       # Protected product CRUD
-│       ├── manage-enquiries.mjs      # Protected enquiry review & status updates
-│       └── upload-image.mjs          # Protected image upload to Supabase Storage
+│       ├── _lib/supabase.mjs         # @supabase/server JWT/JWKS verification & RLS client helpers
+│       ├── get-products.mjs          # Public active catalogue endpoint (publishable RLS client)
+│       ├── submit-enquiry.mjs        # Public enquiry (RLS) & bag order-request submission
+│       ├── admin-auth.mjs            # Admin login & JWT/JWKS session verification
+│       ├── manage-products.mjs       # Protected product CRUD (user-scoped RLS client)
+│       ├── manage-enquiries.mjs      # Protected enquiry review & status updates (user-scoped RLS)
+│       └── upload-image.mjs          # Protected image upload to Supabase Storage (user-scoped RLS)
 └── README.md
 ```
 
@@ -48,11 +50,12 @@ premarash/
    - Build command: *(leave empty)*
    - Publish directory: `.`
    - Functions directory: `netlify/functions` (already configured in `netlify.toml`)
-3. Add the following **Environment Variables** in **Netlify → Site configuration → Environment variables**:
-   - `SUPABASE_URL` — Project URL from Supabase Settings → API
-   - `SUPABASE_ANON_KEY` — `anon` public key from Supabase Settings → API
-   - `SUPABASE_SERVICE_ROLE_KEY` — `service_role` secret key (server-side Netlify Functions only — never exposed in frontend files)
-4. Trigger a deploy. Your storefront will be live at `/` and the admin portal at `/admin`.
+3. Add the following **Environment Variables** in **Netlify → Site configuration → Environment variables** (also listed in `.env.example`):
+   - `SUPABASE_URL` — Project URL (`https://<project-ref>.supabase.co`)
+   - `SUPABASE_PUBLISHABLE_KEY` — Publishable key (`sb_publishable_...`, respects RLS)
+   - `SUPABASE_SECRET_KEY` — Secret key (`sb_secret_...`, server-side only; never expose to frontend)
+   - `SUPABASE_JWKS_URL` — JWKS endpoint (`https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`) for local cryptographic JWT verification via `@supabase/server`
+4. Trigger a deploy. Netlify automatically installs `package.json` dependencies (`@supabase/server`, `@supabase/supabase-js`) for the functions bundler. Your storefront will be live at `/` and the admin portal at `/admin`.
 
 ## 3. Storefront Business Configuration
 

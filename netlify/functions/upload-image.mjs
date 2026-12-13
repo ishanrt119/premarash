@@ -1,4 +1,10 @@
-import { getEnvConfig, jsonResponse, parseBody, requireAdmin, sanitizeText, slugify } from "./_lib/supabase.mjs";
+import {
+  jsonResponse,
+  parseBody,
+  requireAdmin,
+  sanitizeText,
+  slugify
+} from "./_lib/supabase.mjs";
 
 const ALLOWED_MIME = {
   "image/jpeg": "jpg",
@@ -12,8 +18,9 @@ export async function handler(event) {
     return jsonResponse(405, { error: "Method not allowed." });
   }
 
+  let adminContext;
   try {
-    await requireAdmin(event);
+    adminContext = await requireAdmin(event);
   } catch (err) {
     return jsonResponse(err.statusCode || 401, { error: err.message });
   }
@@ -52,31 +59,26 @@ export async function handler(event) {
   const storagePath = `products/${folderSlug}/${Date.now()}-${baseName}.${ext}`;
 
   try {
-    const { url, serviceKey } = getEnvConfig();
-    if (!serviceKey) {
-      throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing on the server.");
+    // User-scoped client enforces Storage RLS ("Admins can upload product images").
+    const { supabase } = adminContext;
+    const { error: uploadError } = await supabase.storage
+      .from("product-images")
+      .upload(storagePath, buffer, {
+        contentType: mimeType,
+        upsert: false
+      });
+
+    if (uploadError) {
+      return jsonResponse(400, { error: "Storage upload failed.", detail: uploadError.message });
     }
 
-    const uploadRes = await fetch(`${url}/storage/v1/object/product-images/${storagePath}`, {
-      method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": mimeType,
-        "x-upsert": "false"
-      },
-      body: buffer
+    const { data: pub } = supabase.storage.from("product-images").getPublicUrl(storagePath);
+    return jsonResponse(201, {
+      ok: true,
+      path: storagePath,
+      url: pub?.publicUrl || ""
     });
-
-    if (!uploadRes.ok) {
-      const errData = await uploadRes.text();
-      return jsonResponse(uploadRes.status, { error: "Storage upload failed.", detail: errData });
-    }
-
-    const publicUrl = `${url}/storage/v1/object/public/product-images/${storagePath}`;
-    return jsonResponse(201, { ok: true, path: storagePath, url: publicUrl });
   } catch (err) {
     return jsonResponse(500, { error: "Upload error.", detail: err.message });
   }
 }
-

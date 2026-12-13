@@ -1,4 +1,11 @@
-import { jsonResponse, parseBody, requireAdmin, sanitizeMultiline, sanitizeText, slugify, supabaseRest } from "./_lib/supabase.mjs";
+import {
+  jsonResponse,
+  parseBody,
+  requireAdmin,
+  sanitizeMultiline,
+  sanitizeText,
+  slugify
+} from "./_lib/supabase.mjs";
 
 function validateProductPayload(body, isUpdate = false) {
   const out = {};
@@ -80,35 +87,44 @@ function validateProductPayload(body, isUpdate = false) {
 }
 
 export async function handler(event) {
+  let adminContext;
   try {
-    await requireAdmin(event);
+    adminContext = await requireAdmin(event);
   } catch (err) {
     return jsonResponse(err.statusCode || 401, { error: err.message });
   }
 
+  // User-scoped RLS client bound to verified admin JWT (enforces Postgres public.is_admin() RLS).
+  const { supabase } = adminContext;
+
   try {
     if (event.httpMethod === "GET") {
-      const [categories, occasions, products] = await Promise.all([
-        supabaseRest("categories?select=id,name,slug&order=sort_order.asc", { useServiceRole: true }),
-        supabaseRest("occasions?select=id,name,slug&order=sort_order.asc", { useServiceRole: true }),
-        supabaseRest(
-          "products?select=*,categories(id,name,slug)&order=created_at.desc",
-          { useServiceRole: true }
-        )
+      const [catRes, occRes, prodRes] = await Promise.all([
+        supabase.from("categories").select("id, name, slug").order("sort_order", { ascending: true }),
+        supabase.from("occasions").select("id, name, slug").order("sort_order", { ascending: true }),
+        supabase.from("products").select("*, categories(id, name, slug)").order("created_at", { ascending: false })
       ]);
-      return jsonResponse(200, { categories, occasions, products });
+      if (catRes.error) throw catRes.error;
+      if (occRes.error) throw occRes.error;
+      if (prodRes.error) throw prodRes.error;
+
+      return jsonResponse(200, {
+        categories: catRes.data || [],
+        occasions: occRes.data || [],
+        products: prodRes.data || []
+      });
     }
 
     if (event.httpMethod === "POST") {
       const body = parseBody(event);
       const record = validateProductPayload(body, false);
-      const inserted = await supabaseRest("products", {
-        method: "POST",
-        useServiceRole: true,
-        headers: { Prefer: "return=representation" },
-        body: record
-      });
-      return jsonResponse(201, { product: Array.isArray(inserted) ? inserted[0] : inserted });
+      const { data: product, error } = await supabase
+        .from("products")
+        .insert(record)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return jsonResponse(201, { product });
     }
 
     if (event.httpMethod === "PATCH") {
@@ -117,23 +133,22 @@ export async function handler(event) {
       if (!id) return jsonResponse(400, { error: "Product ID is required for update." });
 
       const updates = validateProductPayload(body, true);
-      const updated = await supabaseRest(`products?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        useServiceRole: true,
-        headers: { Prefer: "return=representation" },
-        body: updates
-      });
-      return jsonResponse(200, { product: Array.isArray(updated) ? updated[0] : updated });
+      const { data: product, error } = await supabase
+        .from("products")
+        .update(updates)
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return jsonResponse(200, { product });
     }
 
     if (event.httpMethod === "DELETE") {
       const id = sanitizeText(event.queryStringParameters?.id || "", 64);
       if (!id) return jsonResponse(400, { error: "Product ID query parameter is required." });
 
-      await supabaseRest(`products?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        useServiceRole: true
-      });
+      const { error } = await supabase.from("products").delete().eq("id", id);
+      if (error) throw error;
       return jsonResponse(200, { ok: true, deleted_id: id });
     }
 
@@ -142,4 +157,3 @@ export async function handler(event) {
     return jsonResponse(err.statusCode || 500, { error: err.message });
   }
 }
-

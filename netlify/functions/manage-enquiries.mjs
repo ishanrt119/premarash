@@ -1,17 +1,29 @@
-import { jsonResponse, parseBody, requireAdmin, sanitizeMultiline, sanitizeText, supabaseRest } from "./_lib/supabase.mjs";
+import {
+  jsonResponse,
+  parseBody,
+  requireAdmin,
+  sanitizeMultiline,
+  sanitizeText
+} from "./_lib/supabase.mjs";
 
 export async function handler(event) {
+  let adminContext;
   try {
-    await requireAdmin(event);
+    adminContext = await requireAdmin(event);
   } catch (err) {
     return jsonResponse(err.statusCode || 401, { error: err.message });
   }
 
+  // User-scoped RLS client bound to verified admin JWT (enforces Postgres public.is_admin() RLS).
+  const { supabase } = adminContext;
+
   try {
     if (event.httpMethod === "GET") {
-      const enquiries = await supabaseRest("enquiries?select=*&order=created_at.desc", {
-        useServiceRole: true
-      });
+      const { data: enquiries, error } = await supabase
+        .from("enquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
       return jsonResponse(200, { enquiries: enquiries || [] });
     }
 
@@ -33,14 +45,15 @@ export async function handler(event) {
         updates.admin_notes = sanitizeMultiline(body.admin_notes, 1500);
       }
 
-      const updated = await supabaseRest(`enquiries?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        useServiceRole: true,
-        headers: { Prefer: "return=representation" },
-        body: updates
-      });
+      const { data: enquiry, error } = await supabase
+        .from("enquiries")
+        .update(updates)
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error) throw error;
 
-      return jsonResponse(200, { enquiry: Array.isArray(updated) ? updated[0] : updated });
+      return jsonResponse(200, { enquiry });
     }
 
     return jsonResponse(405, { error: "Method not allowed." });
@@ -48,4 +61,3 @@ export async function handler(event) {
     return jsonResponse(err.statusCode || 500, { error: err.message });
   }
 }
-

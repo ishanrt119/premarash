@@ -1,4 +1,11 @@
-import { getEnvConfig, jsonResponse, parseBody, requireAdmin, sanitizeText, supabaseRest } from "./_lib/supabase.mjs";
+import {
+  createPublicClient,
+  createUserClient,
+  jsonResponse,
+  parseBody,
+  requireAdmin,
+  sanitizeText
+} from "./_lib/supabase.mjs";
 
 export async function handler(event) {
   if (event.httpMethod === "GET") {
@@ -29,37 +36,40 @@ export async function handler(event) {
   }
 
   try {
-    const { url, anonKey } = getEnvConfig();
-    const authRes = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: {
-        apikey: anonKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ email, password })
+    const publicClient = createPublicClient();
+    const { data: authData, error: authError } = await publicClient.auth.signInWithPassword({
+      email,
+      password
     });
 
-    const authData = await authRes.json();
-    if (!authRes.ok || !authData.access_token || !authData.user?.id) {
-      return jsonResponse(401, { error: authData?.error_description || authData?.msg || "Invalid email or password." });
+    if (authError || !authData?.session?.access_token || !authData?.user?.id) {
+      return jsonResponse(401, { error: authError?.message || "Invalid email or password." });
     }
 
-    const profiles = await supabaseRest(
-      `admin_profiles?id=eq.${encodeURIComponent(authData.user.id)}&is_active=eq.true&select=id,email,full_name,role`,
-      { useServiceRole: true }
-    );
+    // Verify admin status using a user-scoped RLS client (Admins read own profile policy).
+    const userClient = createUserClient(authData.session.access_token);
+    const { data: profile, error: profileError } = await userClient
+      .from("admin_profiles")
+      .select("id, email, full_name, role, is_active")
+      .eq("id", authData.user.id)
+      .eq("is_active", true)
+      .in("role", ["admin", "editor"])
+      .maybeSingle();
 
-    if (!Array.isArray(profiles) || profiles.length === 0) {
+    if (profileError) {
+      return jsonResponse(500, { error: "Unable to verify admin profile." });
+    }
+
+    if (!profile) {
       return jsonResponse(403, { error: "This user does not have active admin permissions." });
     }
 
     return jsonResponse(200, {
-      access_token: authData.access_token,
-      expires_in: authData.expires_in,
-      admin: profiles[0]
+      access_token: authData.session.access_token,
+      expires_in: authData.session.expires_in,
+      admin: profile
     });
   } catch (err) {
     return jsonResponse(500, { error: "Authentication service error.", detail: err.message });
   }
 }
-

@@ -1,4 +1,4 @@
-import { jsonResponse, supabaseRest } from "./_lib/supabase.mjs";
+import { createPublicClient, jsonResponse } from "./_lib/supabase.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
@@ -6,20 +6,37 @@ export async function handler(event) {
   }
 
   try {
-    const [categories, occasions, products] = await Promise.all([
-      supabaseRest("categories?select=id,name,slug,description,sort_order&order=sort_order.asc"),
-      supabaseRest("occasions?select=id,name,slug,subtitle,sort_order&order=sort_order.asc"),
-      supabaseRest(
-        "products?is_active=eq.true&select=id,name,slug,description,category_id,subcategory,price,original_price,images,featured_image,occasion_tags,recipient_tags,stock_status,is_featured,is_bestseller,is_new_arrival,created_at,updated_at,categories(id,name,slug)&order=is_featured.desc,created_at.desc"
-      )
+    const supabase = createPublicClient();
+
+    const [catRes, occRes, prodRes] = await Promise.all([
+      supabase
+        .from("categories")
+        .select("id, name, slug, description, sort_order")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("occasions")
+        .select("id, name, slug, subtitle, sort_order")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("products")
+        .select(
+          "id, name, slug, description, category_id, subcategory, price, original_price, images, featured_image, occasion_tags, recipient_tags, stock_status, is_featured, is_bestseller, is_new_arrival, created_at, updated_at, categories(id, name, slug)"
+        )
+        .eq("is_active", true)
+        .order("is_featured", { ascending: false })
+        .order("created_at", { ascending: false })
     ]);
+
+    if (catRes.error) throw catRes.error;
+    if (occRes.error) throw occRes.error;
+    if (prodRes.error) throw prodRes.error;
 
     return jsonResponse(
       200,
       {
-        categories: categories || [],
-        occasions: occasions || [],
-        products: (products || []).map((p) => ({
+        categories: catRes.data || [],
+        occasions: occRes.data || [],
+        products: (prodRes.data || []).map((p) => ({
           id: p.id,
           name: p.name,
           slug: p.slug,
@@ -51,4 +68,3 @@ export async function handler(event) {
     });
   }
 }
-

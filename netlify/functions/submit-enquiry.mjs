@@ -1,6 +1,12 @@
-import { jsonResponse, parseBody, sanitizeMultiline, sanitizeText, supabaseRest } from "./_lib/supabase.mjs";
+import {
+  createPrivilegedClient,
+  createPublicClient,
+  jsonResponse,
+  parseBody,
+  sanitizeMultiline,
+  sanitizeText
+} from "./_lib/supabase.mjs";
 
-// Basic in-memory burst guard per warm function instance
 const rateWindow = new Map();
 
 function checkRateLimit(ip) {
@@ -72,39 +78,35 @@ export async function handler(event) {
     : [];
 
   try {
-    const inserted = await supabaseRest("enquiries", {
-      method: "POST",
-      useServiceRole: true,
-      headers: { Prefer: "return=representation" },
-      body: {
-        enquiry_type: enquiryType,
-        name,
-        contact_info: contactInfo,
-        occasion,
-        product_interest: productInterest,
-        requested_products: requestedProducts,
-        quantity,
-        budget,
-        message,
-        status: "pending"
-      }
+    // Public enquiry insert respects RLS policy ("Public can submit enquiries" with status = 'pending', no public SELECT).
+    const publicSupabase = createPublicClient();
+    const { error: enquiryError } = await publicSupabase.from("enquiries").insert({
+      enquiry_type: enquiryType,
+      name,
+      contact_info: contactInfo,
+      occasion,
+      product_interest: productInterest,
+      requested_products: requestedProducts,
+      quantity,
+      budget,
+      message,
+      status: "pending"
     });
 
-    const record = Array.isArray(inserted) ? inserted[0] : inserted;
+    if (enquiryError) throw enquiryError;
 
-    // For cart order requests, also create a future-ready order_request entry
+    // Order requests write to admin-only orders/order_items tables via privileged secret-key client.
     let orderNumber = null;
     if (enquiryType === "order_request" && requestedProducts.length > 0) {
+      const adminSupabase = createPrivilegedClient();
       const subtotal = requestedProducts.reduce((sum, item) => {
         return sum + (item.unit_price && item.unit_price > 0 ? item.unit_price * item.quantity : 0);
       }, 0);
 
       orderNumber = `PRM-${Date.now().toString().slice(-6)}`;
-      const createdOrder = await supabaseRest("orders", {
-        method: "POST",
-        useServiceRole: true,
-        headers: { Prefer: "return=representation" },
-        body: {
+      const { data: orderRow, error: orderError } = await adminSupabase
+        .from("orders")
+        .insert({
           order_number: orderNumber,
           customer_name: name,
           customer_contact: contactInfo,
@@ -112,15 +114,15 @@ export async function handler(event) {
           payment_status: "unpaid",
           subtotal,
           notes: message
-        }
-      });
+        })
+        .select("id")
+        .single();
 
-      const orderRow = Array.isArray(createdOrder) ? createdOrder[0] : createdOrder;
+      if (orderError) throw orderError;
+
       if (orderRow?.id) {
-        await supabaseRest("order_items", {
-          method: "POST",
-          useServiceRole: true,
-          body: requestedProducts.map((item) => ({
+        const { error: itemsError } = await adminSupabase.from("order_items").insert(
+          requestedProducts.map((item) => ({
             order_id: orderRow.id,
             product_id: item.product_id || null,
             product_name: item.name,
@@ -128,15 +130,15 @@ export async function handler(event) {
             quantity: item.quantity,
             line_total: item.unit_price !== null ? item.unit_price * item.quantity : null
           }))
-        });
+        );
+        if (itemsError) throw itemsError;
       }
     }
 
     return jsonResponse(201, {
       ok: true,
-      id: record?.id || null,
       order_number: orderNumber,
-      created_at: record?.created_at || new Date().toISOString()
+      created_at: new Date().toISOString()
     });
   } catch (err) {
     return jsonResponse(err.statusCode || 500, {
@@ -145,4 +147,3 @@ export async function handler(event) {
     });
   }
 }
-

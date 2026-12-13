@@ -1,0 +1,17 @@
+{
+  "name": "premarash-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PREMARASH — The Touch of Love storefront, Netlify Functions API, and Admin Portal",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:functions": "node test/functions.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/server": "^1.10.0",
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}
