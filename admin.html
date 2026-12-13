@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PREMARASH Admin Portal</title>
+  <link rel="icon" type="image/png" href="logo.PNG" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --forest: #354A39;
+      --forest-deep: #27372A;
+      --sage: #526B53;
+      --gold: #B69A62;
+      --ivory: #F5F0E5;
+      --cream: #FAF8F1;
+      --ink: #302E27;
+      --muted: #666156;
+      --border: rgba(48, 46, 39, 0.14);
+      --danger: #A03A34;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cream); color: var(--ink); line-height: 1.5;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .login-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem; background: var(--forest);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--cream);
+      border: 1px solid var(--gold); padding: 2.25rem;
+    }
+    .brand-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; color: var(--forest); letter-spacing: 0.12em; }
+
+    .topbar {
+      background: var(--forest); color: var(--cream); border-bottom: 2px solid var(--gold);
+      padding: 0.9rem 1.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    .main-wrap { max-width: 1320px; margin: 0 auto; padding: 1.75rem 1.5rem 3.5rem; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem; margin-bottom: 1.75rem;
+    }
+    .stat-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-top: 3px solid var(--gold);
+      padding: 1.15rem 1.25rem;
+    }
+    .stat-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .stat-value { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.15rem; font-weight: 600; color: var(--forest); margin-top: 0.25rem; }
+
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.85rem; margin-bottom: 1.5rem;
+    }
+    .tabs { display: flex; gap: 0.6rem; }
+    .tab-btn {
+      padding: 0.55rem 1.15rem; border: 1px solid var(--border); background: #FFFFFF;
+      cursor: pointer; font-size: 0.84rem; font-weight: 500;
+    }
+    .tab-btn.is-active { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.62rem 1.15rem; border: 1px solid transparent; cursor: pointer;
+      font-size: 0.82rem; font-weight: 500; border-radius: 2px; text-decoration: none;
+    }
+    .btn-primary { background: var(--forest); color: var(--cream); }
+    .btn-primary:hover { background: var(--forest-deep); }
+    .btn-outline { background: #FFFFFF; border-color: var(--border); color: var(--ink); }
+    .btn-gold { background: var(--gold); color: var(--forest-deep); }
+    .btn-danger { background: #FFFFFF; border-color: rgba(160, 58, 52, 0.4); color: var(--danger); }
+
+    .field { display: flex; flex-direction: column; gap: 0.32rem; margin-bottom: 0.9rem; }
+    .field label { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+    .input {
+      width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border);
+      background: #FFFFFF; border-radius: 2px; font-size: 0.9rem;
+    }
+
+    .table-wrap { background: #FFFFFF; border: 1px solid var(--border); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
+    th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--ivory); }
+
+    .thumb { width: 48px; height: 52px; object-fit: cover; background: var(--ivory); border: 1px solid var(--border); }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.55rem; font-size: 0.7rem; font-weight: 600;
+      border-radius: 2px; background: var(--ivory); color: var(--forest);
+    }
+    .badge--pending { background: #FFF2D6; color: #7C5808; }
+    .badge--contacted { background: #E3F0E6; color: var(--forest); }
+    .badge--completed { background: #E9E9E9; color: #444; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100; background: rgba(39, 55, 42, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-bg.is-open { display: flex; }
+    .modal-box {
+      background: var(--cream); border: 1px solid var(--gold); width: 100%; max-width: 780px;
+      max-height: 92vh; overflow-y: auto; padding: 1.75rem;
+    }
+    .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem 1rem; }
+    .checks-grid { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; font-size: 0.84rem; }
+    .img-chips { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.6rem; }
+    .img-chip { position: relative; width: 74px; height: 80px; border: 1px solid var(--border); }
+    .img-chip img { width: 100%; height: 100%; object-fit: cover; }
+    .img-chip button {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 99px;
+      background: var(--danger); color: #fff; border: none; font-size: 0.7rem; cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .form-2col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-title">PREMARASH</div>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 1.5rem;">
+        Admin Portal — Catalogue, Storage &amp; Enquiry Management
+      </p>
+
+      <form id="adminLoginForm">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" class="input" placeholder="admin@example.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input" placeholder="••••••••" required />
+        </div>
+        <p id="loginError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.75rem; min-height: 1.2em;"></p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Sign In</button>
+      </form>
+      <p style="margin-top: 1.25rem; font-size: 0.78rem; color: var(--muted);">
+        Protected by Supabase Auth + Admin Profile verification. <a href="/" style="text-decoration: underline;">Return to Storefront</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dashboardView" style="display: none;">
+    <header class="topbar">
+      <div>
+        <strong style="font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; letter-spacing: 0.14em;">PREMARASH ADMIN</strong>
+        <span id="adminIdentity" style="font-size: 0.8rem; opacity: 0.82; margin-left: 0.75rem;"></span>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-outline">View Live Store</a>
+        <button type="button" class="btn btn-gold" id="logoutBtn">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- Overview Stats -->
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <div class="tabs">
+          <button type="button" class="tab-btn is-active" data-tab="products">Products</button>
+          <button type="button" class="tab-btn" data-tab="enquiries">Enquiries &amp; Order Requests</button>
+        </div>
+        <div id="productsToolbar" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <input type="search" id="adminProdSearch" class="input" style="width: 220px;" placeholder="Filter products..." />
+          <button type="button" class="btn btn-primary" id="newProductBtn">+ Add Product</button>
+        </div>
+        <div id="enquiriesToolbar" style="display: none; gap: 0.65rem;">
+          <select id="enqStatusFilter" class="input" style="width: 180px;">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="contacted">Contacted</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Table -->
+      <div id="productsTab">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Selling Price</th>
+                <th>Stock</th>
+                <th>Flags</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Enquiries Table -->
+      <div id="enquiriesTab" style="display: none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Type / Interest</th>
+                <th>Qty &amp; Budget</th>
+                <th>Message / Items</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="enquiriesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div class="modal-bg" id="productEditorModal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 id="editorTitle" style="font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: var(--forest);">Add Product</h2>
+        <button type="button" class="btn btn-outline" id="closeEditorBtn">Close</button>
+      </div>
+
+      <form id="productEditorForm">
+        <input type="hidden" id="editProdId" />
+        <div class="form-2col">
+          <div class="field">
+            <label for="editName">Product Name *</label>
+            <input type="text" id="editName" class="input" required />
+          </div>
+          <div class="field">
+            <label for="editCategory">Category *</label>
+            <select id="editCategory" class="input" required></select>
+          </div>
+          <div class="field">
+            <label for="editSubcategory">Subcategory</label>
+            <input type="text" id="editSubcategory" class="input" placeholder="e.g., Bangles, Celebration Boxes, Jar Candles" />
+          </div>
+          <div class="field">
+            <label for="editStock">Availability</label>
+            <select id="editStock" class="input">
+              <option value="in_stock">In Stock</option>
+              <option value="low_stock">Low Stock</option>
+              <option value="made_to_order">Made to Order</option>
+              <option value="out_of_stock">Out of Stock</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editPrice">Selling Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="editPrice" class="input" placeholder="Leave blank for Enquire for Price" />
+          </div>
+          <div class="field">
+            <label for="editOrigPrice">Original Price (₹, optional)</label>
+            <input type="number" step="0.01" min="0" id="editOrigPrice" class="input" placeholder="Only if genuine discount exists" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editDesc">Description</label>
+          <textarea id="editDesc" class="input" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Upload Images (Supabase Storage) or Add URL</label>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+            <input type="file" id="imageUploadInput" accept="image/jpeg,image/png,image/webp" multiple />
+            <input type="url" id="manualImageUrl" class="input" style="flex: 1; min-width: 210px;" placeholder="Or paste image URL and click Add" />
+            <button type="button" class="btn btn-outline" id="addManualImgBtn">Add URL</button>
+          </div>
+          <p id="uploadStatus" style="font-size: 0.78rem; color: var(--muted);"></p>
+          <div class="img-chips" id="editorImagesList"></div>
+        </div>
+
+        <div class="field">
+          <label>Occasion Tags</label>
+          <div class="checks-grid" id="occasionCheckboxes"></div>
+        </div>
+
+        <div class="field">
+          <label>Recipient Tags</label>
+          <div class="checks-grid" id="recipientCheckboxes"></div>
+        </div>
+
+        <div class="field">
+          <label>Visibility &amp; Merchandising</label>
+          <div class="checks-grid">
+            <label><input type="checkbox" id="editActive" checked /> Active (Public)</label>
+            <label><input type="checkbox" id="editFeatured" /> Featured</label>
+            <label><input type="checkbox" id="editBestseller" /> Bestseller</label>
+            <label><input type="checkbox" id="editNew" /> New Arrival</label>
+          </div>
+        </div>
+
+        <p id="editorError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.75rem;"></p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const OCCASIONS = ["Birthday", "Anniversary", "Wedding & Engagement", "Festivals", "Housewarming", "Corporate Gifting", "Thank You", "Just Because"];
+    const RECIPIENTS = ["Gifts for Her", "Gifts for Him", "Gifts for Couples", "Gifts for Friends", "Gifts for Family", "Corporate & Clients"];
+
+    const adminState = {
+      token: sessionStorage.getItem("premarash_admin_token") || "",
+      admin: null,
+      categories: [],
+      products: [],
+      enquiries: [],
+      editorImages: []
+    };
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (adminState.token) headers.Authorization = `Bearer ${adminState.token}`;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function verifySession() {
+      if (!adminState.token) return false;
+      try {
+        const res = await apiFetch("/api/admin-auth");
+        adminState.admin = res.admin;
+        return true;
+      } catch {
+        sessionStorage.removeItem("premarash_admin_token");
+        adminState.token = "";
+        return false;
+      }
+    }
+
+    async function loadDashboardData() {
+      const [prodData, enqData] = await Promise.all([
+        apiFetch("/api/manage-products"),
+        apiFetch("/api/manage-enquiries")
+      ]);
+      adminState.categories = prodData.categories || [];
+      adminState.products = prodData.products || [];
+      adminState.enquiries = enqData.enquiries || [];
+      renderStats();
+      renderProductsTable();
+      renderEnquiriesTable();
+    }
+
+    function renderStats() {
+      const total = adminState.products.length;
+      const active = adminState.products.filter((p) => p.is_active).length;
+      const totalEnq = adminState.enquiries.length;
+      const pendingEnq = adminState.enquiries.filter((e) => e.status === "pending").length;
+      const byCat = adminState.categories.map((c) => {
+        const count = adminState.products.filter((p) => p.category_id === c.id).length;
+        return `${c.name}: ${count}`;
+      }).join(" • ");
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Active Public Products</div><div class="stat-value">${active}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Enquiries</div><div class="stat-value">${totalEnq}</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Enquiries</div><div class="stat-value">${pendingEnq}</div></div>
+        <div class="stat-card"><div class="stat-label">By Category</div><div style="margin-top:0.65rem;font-size:0.86rem;font-weight:500;">${escapeHtml(byCat || "—")}</div></div>
+      `;
+    }
+
+    function renderProductsTable() {
+      const q = (document.getElementById("adminProdSearch").value || "").trim().toLowerCase();
+      const rows = adminState.products.filter((p) => !q || `${p.name} ${p.categories?.name || ""}`.toLowerCase().includes(q));
+      const tbody = document.getElementById("productsTableBody");
+
+      tbody.innerHTML = rows.map((p) => `
+        <tr>
+          <td><img src="${escapeHtml(p.featured_image || p.images?.[0] || "")}" alt="" class="thumb" /></td>
+          <td><strong>${escapeHtml(p.name)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(p.subcategory || "")}</div></td>
+          <td>${escapeHtml(p.categories?.name || "")}</td>
+          <td>${p.price !== null ? "₹" + Number(p.price).toLocaleString("en-IN") : "<em>Enquire</em>"}</td>
+          <td>${escapeHtml(p.stock_status)}</td>
+          <td>
+            ${p.is_featured ? '<span class="badge">Featured</span> ' : ""}
+            ${p.is_bestseller ? '<span class="badge">Bestseller</span> ' : ""}
+            ${p.is_new_arrival ? '<span class="badge">New</span>' : ""}
+          </td>
+          <td>${p.is_active ? "Active" : "Hidden"}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;">
+              <button type="button" class="btn btn-outline" data-edit-prod="${escapeHtml(p.id)}">Edit</button>
+              <button type="button" class="btn btn-danger" data-del-prod="${escapeHtml(p.id)}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No products found.</td></tr>`;
+
+      tbody.querySelectorAll("[data-edit-prod]").forEach((b) => b.addEventListener("click", () => openEditor(b.dataset.editProd)));
+      tbody.querySelectorAll("[data-del-prod]").forEach((b) => b.addEventListener("click", () => deleteProduct(b.dataset.delProd)));
+    }
+
+    function renderEnquiriesTable() {
+      const filter = document.getElementById("enqStatusFilter").value;
+      const rows = adminState.enquiries.filter((e) => filter === "all" || e.status === filter);
+      const tbody = document.getElementById("enquiriesTableBody");
+
+      tbody.innerHTML = rows.map((e) => {
+        const itemsText = Array.isArray(e.requested_products) && e.requested_products.length
+          ? e.requested_products.map((i) => `${i.name} x${i.quantity}`).join(", ")
+          : e.product_interest || "—";
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${new Date(e.created_at).toLocaleDateString()}</td>
+            <td><strong>${escapeHtml(e.name)}</strong><div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(e.contact_info)}</div></td>
+            <td><span class="badge">${escapeHtml(e.enquiry_type)}</span><div style="font-size:0.78rem;margin-top:0.25rem;">${escapeHtml(e.occasion)}</div></td>
+            <td>Qty: ${escapeHtml(e.quantity || "—")}<div style="font-size:0.78rem;color:var(--muted);">Budget: ${escapeHtml(e.budget || "—")}</div></td>
+            <td style="max-width:260px;"><div style="font-size:0.8rem;font-weight:500;">${escapeHtml(itemsText)}</div><div style="font-size:0.8rem;color:var(--muted);margin-top:0.2rem;">${escapeHtml(e.message)}</div></td>
+            <td>
+              <select class="input" style="min-width:125px;" data-enq-status="${escapeHtml(e.id)}">
+                <option value="pending" ${e.status === "pending" ? "selected" : ""}>Pending</option>
+                <option value="contacted" ${e.status === "contacted" ? "selected" : ""}>Contacted</option>
+                <option value="completed" ${e.status === "completed" ? "selected" : ""}>Completed</option>
+              </select>
+            </td>
+            <td><button type="button" class="btn btn-primary" data-save-enq="${escapeHtml(e.id)}">Update</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No enquiries yet.</td></tr>`;
+
+      tbody.querySelectorAll("[data-save-enq]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.saveEnq;
+          const status = tbody.querySelector(`[data-enq-status="${id}"]`).value;
+          btn.disabled = true;
+          try {
+            await apiFetch("/api/manage-enquiries", { method: "PATCH", body: JSON.stringify({ id, status }) });
+            await loadDashboardData();
+          } catch (err) {
+            alert(err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function openEditor(productId = null) {
+      const modal = document.getElementById("productEditorModal");
+      const catSel = document.getElementById("editCategory");
+      catSel.innerHTML = adminState.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+
+      const p = productId ? adminState.products.find((x) => x.id === productId) : null;
+      document.getElementById("editorTitle").textContent = p ? `Edit: ${p.name}` : "Add New Product";
+      document.getElementById("editProdId").value = p?.id || "";
+      document.getElementById("editName").value = p?.name || "";
+      if (p?.category_id) catSel.value = p.category_id;
+      document.getElementById("editSubcategory").value = p?.subcategory || "";
+      document.getElementById("editStock").value = p?.stock_status || "in_stock";
+      document.getElementById("editPrice").value = p?.price ?? "";
+      document.getElementById("editOrigPrice").value = p?.original_price ?? "";
+      document.getElementById("editDesc").value = p?.description || "";
+      document.getElementById("editActive").checked = p ? Boolean(p.is_active) : true;
+      document.getElementById("editFeatured").checked = Boolean(p?.is_featured);
+      document.getElementById("editBestseller").checked = Boolean(p?.is_bestseller);
+      document.getElementById("editNew").checked = Boolean(p?.is_new_arrival);
+      document.getElementById("editorError").textContent = "";
+      document.getElementById("uploadStatus").textContent = "";
+
+      adminState.editorImages = p ? [...(p.images || (p.featured_image ? [p.featured_image] : []))] : [];
+      renderEditorImages();
+
+      document.getElementById("occasionCheckboxes").innerHTML = OCCASIONS.map((o) => `
+        <label><input type="checkbox" name="occTag" value="${escapeHtml(o)}" ${p?.occasion_tags?.includes(o) ? "checked" : ""} /> ${escapeHtml(o)}</label>
+      `).join("");
+
+      document.getElementById("recipientCheckboxes").innerHTML = RECIPIENTS.map((r) => `
+        <label><input type="checkbox" name="recTag" value="${escapeHtml(r)}" ${p?.recipient_tags?.includes(r) ? "checked" : ""} /> ${escapeHtml(r)}</label>
+      `).join("");
+
+      modal.classList.add("is-open");
+    }
+
+    function renderEditorImages() {
+      const wrap = document.getElementById("editorImagesList");
+      wrap.innerHTML = adminState.editorImages.map((url, idx) => `
+        <div class="img-chip">
+          <img src="${escapeHtml(url)}" alt="Product image ${idx + 1}" />
+          <button type="button" data-rm-img="${idx}" aria-label="Remove image">×</button>
+        </div>
+      `).join("");
+      wrap.querySelectorAll("[data-rm-img]").forEach((b) => {
+        b.addEventListener("click", () => {
+          adminState.editorImages.splice(Number(b.dataset.rmImg), 1);
+          renderEditorImages();
+        });
+      });
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this product permanently?")) return;
+      try {
+        await apiFetch(`/api/manage-products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await loadDashboardData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const loginView = document.getElementById("loginView");
+      const dashView = document.getElementById("dashboardView");
+
+      const enterDashboard = async () => {
+        loginView.style.display = "none";
+        dashView.style.display = "block";
+        document.getElementById("adminIdentity").textContent = adminState.admin?.email || "";
+        await loadDashboardData();
+      };
+
+      if (await verifySession()) {
+        await enterDashboard();
+      }
+
+      document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("loginSubmitBtn");
+        const errEl = document.getElementById("loginError");
+        errEl.textContent = "";
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        try {
+          const data = await apiFetch("/api/admin-auth", {
+            method: "POST",
+            body: JSON.stringify({
+              email: document.getElementById("loginEmail").value.trim(),
+              password: document.getElementById("loginPassword").value
+            })
+          });
+          adminState.token = data.access_token;
+          adminState.admin = data.admin;
+          sessionStorage.setItem("premarash_admin_token", data.access_token);
+          await enterDashboard();
+        } catch (err) {
+          errEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("premarash_admin_token");
+        adminState.token = "";
+        dashView.style.display = "none";
+        loginView.style.display = "flex";
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const isProd = btn.dataset.tab === "products";
+          document.getElementById("productsTab").style.display = isProd ? "block" : "none";
+          document.getElementById("productsToolbar").style.display = isProd ? "flex" : "none";
+          document.getElementById("enquiriesTab").style.display = isProd ? "none" : "block";
+          document.getElementById("enquiriesToolbar").style.display = isProd ? "none" : "flex";
+        });
+      });
+
+      document.getElementById("adminProdSearch").addEventListener("input", renderProductsTable);
+      document.getElementById("enqStatusFilter").addEventListener("change", renderEnquiriesTable);
+      document.getElementById("newProductBtn").addEventListener("click", () => openEditor(null));
+      document.getElementById("closeEditorBtn").addEventListener("click", () => document.getElementById("productEditorModal").classList.remove("is-open"));
+
+      document.getElementById("addManualImgBtn").addEventListener("click", () => {
+        const inp = document.getElementById("manualImageUrl");
+        if (inp.value.trim()) {
+          adminState.editorImages.push(inp.value.trim());
+          inp.value = "";
+          renderEditorImages();
+        }
+      });
+
+      document.getElementById("imageUploadInput").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const status = document.getElementById("uploadStatus");
+        const catId = document.getElementById("editCategory").value;
+        const catSlug = adminState.categories.find((c) => c.id === catId)?.slug || "general";
+
+        for (const file of files) {
+          status.textContent = `Uploading ${file.name}...`;
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          try {
+            const res = await apiFetch("/api/upload-image", {
+              method: "POST",
+              body: JSON.stringify({ filename: file.name, mimeType: file.type, categorySlug: catSlug, base64 })
+            });
+            adminState.editorImages.push(res.url);
+            renderEditorImages();
+            status.textContent = `Uploaded ${file.name}`;
+          } catch (err) {
+            status.textContent = `Upload failed: ${err.message}`;
+          }
+        }
+        e.target.value = "";
+      });
+
+      document.getElementById("productEditorForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("editorError");
+        errEl.textContent = "";
+        const id = document.getElementById("editProdId").value;
+
+        const payload = {
+          ...(id ? { id } : {}),
+          name: document.getElementById("editName").value.trim(),
+          category_id: document.getElementById("editCategory").value,
+          subcategory: document.getElementById("editSubcategory").value.trim(),
+          stock_status: document.getElementById("editStock").value,
+          price: document.getElementById("editPrice").value === "" ? null : Number(document.getElementById("editPrice").value),
+          original_price: document.getElementById("editOrigPrice").value === "" ? null : Number(document.getElementById("editOrigPrice").value),
+          description: document.getElementById("editDesc").value.trim(),
+          images: adminState.editorImages,
+          featured_image: adminState.editorImages[0] || "",
+          occasion_tags: Array.from(document.querySelectorAll('input[name="occTag"]:checked')).map((c) => c.value),
+          recipient_tags: Array.from(document.querySelectorAll('input[name="recTag"]:checked')).map((c) => c.value),
+          is_active: document.getElementById("editActive").checked,
+          is_featured: document.getElementById("editFeatured").checked,
+          is_bestseller: document.getElementById("editBestseller").checked,
+          is_new_arrival: document.getElementById("editNew").checked
+        };
+
+        try {
+          await apiFetch("/api/manage-products", {
+            method: id ? "PATCH" : "POST",
+            body: JSON.stringify(payload)
+          });
+          document.getElementById("productEditorModal").classList.remove("is-open");
+          await loadDashboardData();
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
