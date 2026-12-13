@@ -20,7 +20,7 @@ export async function handler(event) {
       supabase
         .from("products")
         .select(
-          "id, name, slug, description, category_id, subcategory, price, original_price, images, featured_image, occasion_tags, recipient_tags, stock_status, is_featured, is_bestseller, is_new_arrival, created_at, updated_at, categories(id, name, slug)"
+          "id, name, slug, description, category_id, subcategory, price, original_price, images, featured_image, occasion_tags, recipient_tags, stock_status, stock_quantity, is_featured, is_bestseller, is_new_arrival, created_at, updated_at, categories(id, name, slug)"
         )
         .eq("is_active", true)
         .order("is_featured", { ascending: false })
@@ -52,6 +52,7 @@ export async function handler(event) {
           occasion_tags: Array.isArray(p.occasion_tags) ? p.occasion_tags : [],
           recipient_tags: Array.isArray(p.recipient_tags) ? p.recipient_tags : [],
           stock_status: p.stock_status || "in_stock",
+          stock_quantity: p.stock_quantity !== null && p.stock_quantity !== undefined ? Number(p.stock_quantity) : null,
           is_featured: Boolean(p.is_featured),
           is_bestseller: Boolean(p.is_bestseller),
           is_new_arrival: Boolean(p.is_new_arrival),
@@ -59,7 +60,7 @@ export async function handler(event) {
           updated_at: p.updated_at
         }))
       },
-      { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" }
+      { "Cache-Control": "public, max-age=20, stale-while-revalidate=40" }
     );
   } catch (err) {
     return jsonResponse(err.statusCode || 500, {

@@ -51,6 +51,16 @@ function validateProductPayload(body, isUpdate = false) {
     }
   }
 
+  if (body.stock_quantity !== undefined) {
+    if (body.stock_quantity === "" || body.stock_quantity === null) {
+      out.stock_quantity = null;
+    } else {
+      const sq = parseInt(body.stock_quantity, 10);
+      if (Number.isNaN(sq) || sq < 0) throw Object.assign(new Error("Stock quantity must be zero or positive."), { statusCode: 400 });
+      out.stock_quantity = sq;
+    }
+  }
+
   if (body.images !== undefined) {
     const imgs = Array.isArray(body.images)
       ? body.images.map((u) => sanitizeText(String(u), 800)).filter(Boolean)
@@ -94,7 +104,6 @@ export async function handler(event) {
     return jsonResponse(err.statusCode || 401, { error: err.message });
   }
 
-  // User-scoped RLS client bound to verified admin JWT (enforces Postgres public.is_admin() RLS).
   const { supabase } = adminContext;
 
   try {

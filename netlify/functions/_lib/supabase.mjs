@@ -1,11 +1,13 @@
 /**
- * Shared server-side Supabase integration powered by @supabase/server and @supabase/supabase-js.
+ * Shared server-side Supabase integration powered by @supabase/server, @supabase/supabase-js, and qrcode.
  *
  * Environment variables (server-side only):
  * - SUPABASE_URL
  * - SUPABASE_PUBLISHABLE_KEY (falls back to SUPABASE_ANON_KEY if legacy name is set)
  * - SUPABASE_SECRET_KEY (falls back to SUPABASE_SERVICE_ROLE_KEY if legacy name is set)
  * - SUPABASE_JWKS_URL (optional override; defaults to {SUPABASE_URL}/auth/v1/.well-known/jwks.json)
+ * - PREMARASH_UPI_ID (merchant VPA for dynamic UPI QR)
+ * - PREMARASH_UPI_NAME (merchant display name for UPI)
  */
 
 import { fromSupabaseUrl } from "@supabase/server";
@@ -15,6 +17,10 @@ import {
   resolveEnv,
   verifyAuth
 } from "@supabase/server/core";
+import QRCode from "qrcode";
+
+export const FREE_SHIPPING_THRESHOLD = 999;
+export const STANDARD_SHIPPING_FEE = 79;
 
 export function getEnvOverrides() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -40,9 +46,6 @@ export function getEnvOverrides() {
   return { env, overrides };
 }
 
-/**
- * Converts a Netlify Functions v1 event into a Web Standard Request for @supabase/server.
- */
 export function eventToRequest(event) {
   const headers = new Headers();
   for (const [k, v] of Object.entries(event?.headers || {})) {
@@ -73,17 +76,11 @@ export function eventToRequest(event) {
   return new Request(url, { method, headers, body });
 }
 
-/**
- * Publishable-key Supabase client (anonymous public role, enforces RLS).
- */
 export function createPublicClient() {
   const { overrides } = getEnvOverrides();
   return createContextClient({ env: overrides });
 }
 
-/**
- * User-scoped Supabase client bound to a verified caller JWT (enforces RLS).
- */
 export function createUserClient(token, keyName) {
   const { overrides } = getEnvOverrides();
   return createContextClient({
@@ -92,18 +89,13 @@ export function createUserClient(token, keyName) {
   });
 }
 
-/**
- * Privileged secret-key Supabase client (bypasses RLS).
- * Use strictly where RLS does not allow public/user writes (e.g. creating order_request rows).
- */
 export function createPrivilegedClient() {
   const { overrides } = getEnvOverrides();
   return createAdminClient({ env: overrides });
 }
 
 /**
- * Verifies the incoming Bearer JWT via @supabase/server (JWKS / asymmetric or HS256 JWK),
- * instantiates a user-scoped RLS client, and verifies active admin membership in admin_profiles.
+ * Verifies the incoming Bearer JWT via @supabase/server and ensures active admin membership.
  */
 export async function requireAdmin(event) {
   const { env, overrides } = getEnvOverrides();
@@ -151,6 +143,151 @@ export async function requireAdmin(event) {
     profile,
     token: auth.token,
     supabase
+  };
+}
+
+/**
+ * Verifies an authenticated customer's Bearer JWT via @supabase/server,
+ * binds a user-scoped RLS client, and ensures a customer profile row exists.
+ */
+export async function requireCustomer(event) {
+  const { env, overrides } = getEnvOverrides();
+  const request = eventToRequest(event);
+
+  const issuer = fromSupabaseUrl(env.url);
+  const { data: auth, error: authError } = await verifyAuth(request, {
+    auth: "user",
+    audience: "authenticated",
+    issuer,
+    env: overrides
+  });
+
+  if (authError || !auth?.token || !auth?.userClaims?.id) {
+    const err = new Error(authError?.message || "Please sign in to continue.");
+    err.statusCode = authError?.status || 401;
+    throw err;
+  }
+
+  const supabase = createUserClient(auth.token, auth.keyName);
+
+  let { data: customer, error: custError } = await supabase
+    .from("customers")
+    .select("id, auth_user_id, full_name, email, phone, default_address_id, created_at, updated_at")
+    .eq("auth_user_id", auth.userClaims.id)
+    .maybeSingle();
+
+  if (custError) {
+    const err = new Error("Unable to load customer profile.");
+    err.statusCode = 500;
+    throw err;
+  }
+
+  if (!customer) {
+    const meta = auth.userClaims.userMetadata || {};
+    const { data: created, error: insertErr } = await supabase
+      .from("customers")
+      .insert({
+        auth_user_id: auth.userClaims.id,
+        full_name: sanitizeText(meta.full_name || auth.userClaims.email || "Premarash Customer", 140),
+        email: sanitizeText(auth.userClaims.email || "", 180).toLowerCase(),
+        phone: sanitizeText(meta.phone || "", 20)
+      })
+      .select("id, auth_user_id, full_name, email, phone, default_address_id, created_at, updated_at")
+      .single();
+
+    if (insertErr) {
+      const err = new Error("Unable to initialize customer profile.");
+      err.statusCode = 500;
+      throw err;
+    }
+    customer = created;
+  }
+
+  return {
+    user: auth.userClaims,
+    claims: auth.jwtClaims,
+    customer,
+    token: auth.token,
+    supabase
+  };
+}
+
+export function normalizeIndianPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  const ten = digits.length === 12 && digits.startsWith("91")
+    ? digits.slice(2)
+    : digits.length === 11 && digits.startsWith("0")
+      ? digits.slice(1)
+      : digits;
+  if (!/^[6-9][0-9]{9}$/.test(ten)) return null;
+  return ten;
+}
+
+export function validateIndianPin(raw) {
+  const pin = String(raw || "").trim();
+  return /^[1-9][0-9]{5}$/.test(pin) ? pin : null;
+}
+
+export function calculateServerPricing(subtotal) {
+  const cleanSubtotal = Math.max(0, Number(subtotal) || 0);
+  const shipping_amount = cleanSubtotal > 0 && cleanSubtotal < FREE_SHIPPING_THRESHOLD
+    ? STANDARD_SHIPPING_FEE
+    : 0;
+  const discount_amount = 0;
+  const final_amount = Math.max(0, Number((cleanSubtotal + shipping_amount - discount_amount).toFixed(2)));
+  return {
+    subtotal: Number(cleanSubtotal.toFixed(2)),
+    shipping_amount,
+    discount_amount,
+    final_amount
+  };
+}
+
+/**
+ * Generates dynamic NPCI UPI URI + QR PNG Data URL for the exact server-calculated amount.
+ * Never fabricates a merchant UPI ID if PREMARASH_UPI_ID / PREMARASH_UPI_NAME are unset.
+ */
+export async function generateUpiPayment({ amount, orderNumber, note }) {
+  const upiId = sanitizeText(process.env.PREMARASH_UPI_ID || "", 120);
+  const merchantName = sanitizeText(process.env.PREMARASH_UPI_NAME || "", 120);
+
+  if (!upiId || !merchantName || !upiId.includes("@") || upiId.includes("REPLACE") || upiId.includes("example")) {
+    return {
+      configured: false,
+      reason: "Merchant UPI payment settings (PREMARASH_UPI_ID and PREMARASH_UPI_NAME) are not configured yet.",
+      upi_uri: "",
+      qr_data_url: "",
+      merchant_name: merchantName || "PREMARASH",
+      amount: Number((Number(amount) || 0).toFixed(2))
+    };
+  }
+
+  const exactAmount = Number(amount || 0).toFixed(2);
+  const cleanNote = sanitizeText(note || `PREMARASH Order ${orderNumber}`, 80);
+  const params = new URLSearchParams({
+    pa: upiId,
+    pn: merchantName,
+    am: exactAmount,
+    cu: "INR",
+    tr: orderNumber,
+    tn: cleanNote
+  });
+  const upiUri = `upi://pay?${params.toString()}`;
+
+  const qrDataUrl = await QRCode.toDataURL(upiUri, {
+    width: 300,
+    margin: 2,
+    errorCorrectionLevel: "M",
+    color: { dark: "#27372A", light: "#FAF8F1" }
+  });
+
+  return {
+    configured: true,
+    upi_uri: upiUri,
+    qr_data_url: qrDataUrl,
+    merchant_name: merchantName,
+    upi_id: upiId,
+    amount: Number(exactAmount)
   };
 }
 

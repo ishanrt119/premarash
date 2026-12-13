@@ -415,12 +415,35 @@
       <div class="tabs-bar">
         <div class="tabs">
           <button type="button" class="tab-btn is-active" data-tab="products">Products</button>
-          <button type="button" class="tab-btn" data-tab="enquiries">Enquiries &amp; Order Requests</button>
+          <button type="button" class="tab-btn" data-tab="orders">Orders &amp; UPI Verification</button>
+          <button type="button" class="tab-btn" data-tab="enquiries">Enquiries &amp; Custom Gifts</button>
         </div>
         <div id="productsToolbar" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
           <input type="search" id="adminProdSearch" class="input" style="width: 220px;"
             placeholder="Filter products..." />
           <button type="button" class="btn btn-primary" id="newProductBtn">+ Add Product</button>
+        </div>
+        <div id="ordersToolbar" style="display: none; gap: 0.65rem; flex-wrap: wrap;">
+          <input type="search" id="orderSearch" class="input" style="width: 210px;" placeholder="Order ID, name, phone..." />
+          <select id="orderPayFilter" class="input" style="width: 175px;">
+            <option value="all">All Payment Statuses</option>
+            <option value="pending_verification">Pending Verification</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+          <select id="orderStatusFilter" class="input" style="width: 175px;">
+            <option value="all">All Order Statuses</option>
+            <option value="placed">Placed</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="processing">Processing</option>
+            <option value="packed">Packed</option>
+            <option value="shipped">Shipped</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
         </div>
         <div id="enquiriesToolbar" style="display: none; gap: 0.65rem;">
           <select id="enqStatusFilter" class="input" style="width: 180px;">
@@ -449,6 +472,27 @@
               </tr>
             </thead>
             <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div id="ordersTab" style="display: none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment / UTR</th>
+                <th>Fulfilment</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -519,6 +563,11 @@
             <input type="number" step="0.01" min="0" id="editOrigPrice" class="input"
               placeholder="Only if genuine discount exists" />
           </div>
+          <div class="field">
+            <label for="editStockQty">Stock Quantity (blank = unlimited)</label>
+            <input type="number" step="1" min="0" id="editStockQty" class="input"
+              placeholder="e.g., 10" />
+          </div>
         </div>
 
         <div class="field">
@@ -566,6 +615,17 @@
     </div>
   </div>
 
+  <!-- ORDER DETAIL & UPI VERIFICATION MODAL -->
+  <div class="modal-bg" id="orderDetailModal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 id="orderModalTitle" style="font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: var(--forest);">Order Details</h2>
+        <button type="button" class="btn btn-outline" id="closeOrderModalBtn">Close</button>
+      </div>
+      <div id="orderDetailBody"></div>
+    </div>
+  </div>
+
   <script>
     const OCCASIONS = ["Birthday", "Anniversary", "Wedding & Engagement", "Festivals", "Housewarming", "Corporate Gifting", "Thank You", "Just Because"];
     const RECIPIENTS = ["Gifts for Her", "Gifts for Him", "Gifts for Couples", "Gifts for Friends", "Gifts for Family", "Corporate & Clients"];
@@ -575,8 +635,10 @@
       admin: null,
       categories: [],
       products: [],
+      orders: [],
       enquiries: [],
-      editorImages: []
+      editorImages: [],
+      activeOrderId: null
     };
 
     function escapeHtml(v) {
@@ -607,21 +669,24 @@
 
 
     async function loadDashboardData() {
-      const [catalogueData, prodData, enqData] = await Promise.all([
+      const [catalogueData, prodData, enqData, ordData] = await Promise.all([
         apiFetch("/api/get-products"),
         apiFetch("/api/manage-products"),
-        apiFetch("/api/manage-enquiries")
+        apiFetch("/api/manage-enquiries"),
+        apiFetch("/api/manage-orders")
       ]);
 
       // Categories and occasions come from the public catalogue endpoint.
       adminState.categories = catalogueData.categories || [];
 
-      // Products and enquiries come from protected admin endpoints.
+      // Products, orders and enquiries come from protected admin endpoints.
       adminState.products = prodData.products || [];
       adminState.enquiries = enqData.enquiries || [];
+      adminState.orders = ordData.orders || [];
 
       renderStats();
       renderProductsTable();
+      renderOrdersTable();
       renderEnquiriesTable();
     }
 
@@ -629,19 +694,19 @@
     function renderStats() {
       const total = adminState.products.length;
       const active = adminState.products.filter((p) => p.is_active).length;
-      const totalEnq = adminState.enquiries.length;
+      const totalOrders = adminState.orders.length;
+      const pendingVerify = adminState.orders.filter((o) => o.payment_status === "pending_verification").length;
+      const paidRev = adminState.orders
+        .filter((o) => o.payment_status === "paid")
+        .reduce((s, o) => s + Number(o.final_amount || o.subtotal || 0), 0);
       const pendingEnq = adminState.enquiries.filter((e) => e.status === "pending").length;
-      const byCat = adminState.categories.map((c) => {
-        const count = adminState.products.filter((p) => p.category_id === c.id).length;
-        return `${c.name}: ${count}`;
-      }).join(" • ");
 
       document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value">${total}</div></div>
-        <div class="stat-card"><div class="stat-label">Active Public Products</div><div class="stat-value">${active}</div></div>
-        <div class="stat-card"><div class="stat-label">Total Enquiries</div><div class="stat-value">${totalEnq}</div></div>
+        <div class="stat-card"><div class="stat-label">Products (Active / Total)</div><div class="stat-value">${active} / ${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value">${totalOrders}</div></div>
+        <div class="stat-card"><div class="stat-label">Pending UPI Verification</div><div class="stat-value">${pendingVerify}</div></div>
+        <div class="stat-card"><div class="stat-label">Verified Revenue</div><div class="stat-value">₹${paidRev.toLocaleString("en-IN")}</div></div>
         <div class="stat-card"><div class="stat-label">Pending Enquiries</div><div class="stat-value">${pendingEnq}</div></div>
-        <div class="stat-card"><div class="stat-label">By Category</div><div style="margin-top:0.65rem;font-size:0.86rem;font-weight:500;">${escapeHtml(byCat || "—")}</div></div>
       `;
     }
 
@@ -656,7 +721,7 @@
           <td><strong>${escapeHtml(p.name)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(p.subcategory || "")}</div></td>
           <td>${escapeHtml(p.categories?.name || "")}</td>
           <td>${p.price !== null ? "₹" + Number(p.price).toLocaleString("en-IN") : "<em>Enquire</em>"}</td>
-          <td>${escapeHtml(p.stock_status)}</td>
+          <td>${escapeHtml(p.stock_status)}${p.stock_quantity !== null && p.stock_quantity !== undefined ? ` (${p.stock_quantity})` : ""}</td>
           <td>
             ${p.is_featured ? '<span class="badge">Featured</span> ' : ""}
             ${p.is_bestseller ? '<span class="badge">Bestseller</span> ' : ""}
@@ -674,6 +739,164 @@
 
       tbody.querySelectorAll("[data-edit-prod]").forEach((b) => b.addEventListener("click", () => openEditor(b.dataset.editProd)));
       tbody.querySelectorAll("[data-del-prod]").forEach((b) => b.addEventListener("click", () => deleteProduct(b.dataset.delProd)));
+    }
+
+    function renderOrdersTable() {
+      const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
+      const payF = document.getElementById("orderPayFilter").value;
+      const stF = document.getElementById("orderStatusFilter").value;
+      const tbody = document.getElementById("ordersTableBody");
+
+      const rows = adminState.orders.filter((o) => {
+        if (payF !== "all" && o.payment_status !== payF) return false;
+        if (stF !== "all" && o.status !== stF) return false;
+        if (q) {
+          const snap = o.customer_snapshot || {};
+          const hay = `${o.order_number} ${o.customer_name} ${o.customer_contact} ${snap.phone || ""} ${snap.email || ""} ${o.utr_reference || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      tbody.innerHTML = rows.map((o) => {
+        const itemsSummary = (o.order_items || []).map((i) => `${i.product_name} × ${i.quantity}`).join(", ") || "—";
+        const payClass = o.payment_status === "paid" ? "badge--contacted" : o.payment_status === "pending_verification" ? "badge--pending" : "";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(o.order_number)}</strong></td>
+            <td style="white-space:nowrap;">${new Date(o.created_at).toLocaleDateString()}</td>
+            <td><strong>${escapeHtml(o.customer_name)}</strong><div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.customer_contact)}</div></td>
+            <td style="max-width:220px;">${escapeHtml(itemsSummary)}</td>
+            <td><strong>₹${Number(o.final_amount || o.subtotal || 0).toLocaleString("en-IN")}</strong></td>
+            <td>
+              <span class="badge ${payClass}">${escapeHtml(o.payment_status)}</span>
+              ${o.utr_reference ? `<div style="font-size:0.75rem;margin-top:0.2rem;">UTR: ${escapeHtml(o.utr_reference)}</div>` : ""}
+            </td>
+            <td><span class="badge">${escapeHtml(o.status)}</span></td>
+            <td><button type="button" class="btn btn-primary" data-open-order="${escapeHtml(o.id)}">Manage</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No matching orders found.</td></tr>`;
+
+      tbody.querySelectorAll("[data-open-order]").forEach((btn) => btn.addEventListener("click", () => openOrderModal(btn.dataset.openOrder)));
+    }
+
+    function openOrderModal(orderId) {
+      const o = adminState.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      adminState.activeOrderId = o.id;
+      const addr = o.shipping_address || {};
+      const snap = o.customer_snapshot || {};
+      const pay = (o.payments && o.payments[0]) || {};
+      const logs = (o.order_audit_logs || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      document.getElementById("orderModalTitle").textContent = `Order ${o.order_number}`;
+      document.getElementById("orderDetailBody").innerHTML = `
+        <div class="form-2col" style="margin-bottom: 1rem;">
+          <div style="padding: 0.9rem; background: #fff; border: 1px solid var(--border);">
+            <div class="stat-label">Customer Details</div>
+            <div style="margin-top: 0.4rem;"><strong>${escapeHtml(snap.full_name || o.customer_name)}</strong></div>
+            <div style="font-size: 0.85rem; color: var(--muted);">Phone: ${escapeHtml(snap.phone || o.customer_contact)}</div>
+            <div style="font-size: 0.85rem; color: var(--muted);">Email: ${escapeHtml(snap.email || "—")}</div>
+          </div>
+          <div style="padding: 0.9rem; background: #fff; border: 1px solid var(--border);">
+            <div class="stat-label">Delivery Address</div>
+            <div style="margin-top: 0.4rem; font-size: 0.86rem;">
+              ${addr.house_flat ? `${escapeHtml(addr.house_flat)}, ${escapeHtml(addr.street_area)}${addr.landmark ? `, ${escapeHtml(addr.landmark)}` : ""}, ${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} — ${escapeHtml(addr.pin_code)}` : "No address snapshot"}
+            </div>
+            ${addr.delivery_instructions ? `<div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem;">Notes: ${escapeHtml(addr.delivery_instructions)}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 1rem;">
+          <table style="min-width: 100%;">
+            <thead><tr><th>Item</th><th>Unit Price</th><th>Qty</th><th>Line Total</th></tr></thead>
+            <tbody>
+              ${(o.order_items || []).map((i) => `
+                <tr>
+                  <td>${escapeHtml(i.product_name)}</td>
+                  <td>₹${Number(i.unit_price || 0).toLocaleString("en-IN")}</td>
+                  <td>${i.quantity}</td>
+                  <td>₹${Number(i.line_total || 0).toLocaleString("en-IN")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="padding: 0.9rem; background: var(--ivory); border: 1px solid var(--border); margin-bottom: 1rem; font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <div>Subtotal: ₹${Number(o.subtotal || 0).toLocaleString("en-IN")} • Shipping: ₹${Number(o.shipping_amount || 0).toLocaleString("en-IN")} • Discount: ₹${Number(o.discount_amount || 0).toLocaleString("en-IN")}</div>
+          <div><strong>Final Payable: ₹${Number(o.final_amount || o.subtotal || 0).toLocaleString("en-IN")}</strong></div>
+        </div>
+
+        <div style="padding: 1rem; background: #fff; border: 1px solid var(--border); margin-bottom: 1rem;">
+          <div class="stat-label" style="margin-bottom: 0.5rem;">UPI Payment Verification</div>
+          <div style="font-size: 0.88rem; margin-bottom: 0.75rem;">
+            Payment Status: <span class="badge">${escapeHtml(o.payment_status)}</span>
+            • Submitted UTR: <strong>${escapeHtml(o.utr_reference || pay.utr_reference || "None submitted yet")}</strong>
+          </div>
+          <div class="field">
+            <label for="ordAdminNotes">Verification / Admin Notes</label>
+            <input type="text" id="ordAdminNotes" class="input" value="${escapeHtml(pay.verification_notes || "")}" placeholder="Bank/UPI verification note or status reason" />
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="verifyPayBtn">Verify &amp; Mark Paid</button>
+            <button type="button" class="btn btn-danger" id="rejectPayBtn">Reject Payment Claim</button>
+          </div>
+        </div>
+
+        <div style="padding: 1rem; background: #fff; border: 1px solid var(--border); margin-bottom: 1rem;">
+          <div class="stat-label" style="margin-bottom: 0.5rem;">Fulfilment &amp; Order Status</div>
+          <div class="form-2col">
+            <div class="field">
+              <label for="ordNewStatus">Order Status</label>
+              <select id="ordNewStatus" class="input">
+                ${["placed", "confirmed", "processing", "packed", "shipped", "out_for_delivery", "delivered", "cancelled", "order_request"].map((st) => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="ordNewPayStatus">Payment Status</label>
+              <select id="ordNewPayStatus" class="input">
+                ${["pending", "pending_verification", "paid", "failed", "refunded"].map((ps) => `<option value="${ps}" ${o.payment_status === ps ? "selected" : ""}>${ps}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold" id="updateOrderStatusBtn">Update Order Status</button>
+        </div>
+
+        <div style="padding: 0.9rem; background: var(--ivory); border: 1px solid var(--border);">
+          <div class="stat-label" style="margin-bottom: 0.45rem;">Audit History</div>
+          ${logs.map((l) => `
+            <div style="font-size: 0.8rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border);">
+              <strong>${escapeHtml(l.action)}</strong> by ${escapeHtml(l.actor_email || l.actor_role)} • ${new Date(l.created_at).toLocaleString()}
+              ${l.notes ? `<div style="color:var(--muted);">${escapeHtml(l.notes)}</div>` : ""}
+            </div>
+          `).join("") || '<div style="font-size:0.8rem;color:var(--muted);">No audit logs recorded yet.</div>'}
+        </div>
+      `;
+
+      const runOrderPatch = async (payload) => {
+        try {
+          await apiFetch("/api/manage-orders", {
+            method: "PATCH",
+            body: JSON.stringify({ order_id: o.id, notes: document.getElementById("ordAdminNotes").value.trim(), ...payload })
+          });
+          await loadDashboardData();
+          openOrderModal(o.id);
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      document.getElementById("verifyPayBtn")?.addEventListener("click", () => runOrderPatch({ action: "verify_payment" }));
+      document.getElementById("rejectPayBtn")?.addEventListener("click", () => runOrderPatch({ action: "reject_payment" }));
+      document.getElementById("updateOrderStatusBtn")?.addEventListener("click", () => runOrderPatch({
+        action: "update_status",
+        status: document.getElementById("ordNewStatus").value,
+        payment_status: document.getElementById("ordNewPayStatus").value
+      }));
+
+      document.getElementById("orderDetailModal").classList.add("is-open");
     }
 
     function renderEnquiriesTable() {
@@ -750,6 +973,7 @@
       document.getElementById("editStock").value = p?.stock_status || "in_stock";
       document.getElementById("editPrice").value = p?.price ?? "";
       document.getElementById("editOrigPrice").value = p?.original_price ?? "";
+      document.getElementById("editStockQty").value = p?.stock_quantity ?? "";
       document.getElementById("editDesc").value = p?.description || "";
       document.getElementById("editActive").checked = p ? Boolean(p.is_active) : true;
       document.getElementById("editFeatured").checked = Boolean(p?.is_featured);
@@ -851,13 +1075,20 @@
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
           btn.classList.add("is-active");
-          const isProd = btn.dataset.tab === "products";
-          document.getElementById("productsTab").style.display = isProd ? "block" : "none";
-          document.getElementById("productsToolbar").style.display = isProd ? "flex" : "none";
-          document.getElementById("enquiriesTab").style.display = isProd ? "none" : "block";
-          document.getElementById("enquiriesToolbar").style.display = isProd ? "none" : "flex";
+          const tab = btn.dataset.tab;
+          document.getElementById("productsTab").style.display = tab === "products" ? "block" : "none";
+          document.getElementById("productsToolbar").style.display = tab === "products" ? "flex" : "none";
+          document.getElementById("ordersTab").style.display = tab === "orders" ? "block" : "none";
+          document.getElementById("ordersToolbar").style.display = tab === "orders" ? "flex" : "none";
+          document.getElementById("enquiriesTab").style.display = tab === "enquiries" ? "block" : "none";
+          document.getElementById("enquiriesToolbar").style.display = tab === "enquiries" ? "flex" : "none";
         });
       });
+
+      document.getElementById("orderSearch").addEventListener("input", renderOrdersTable);
+      document.getElementById("orderPayFilter").addEventListener("change", renderOrdersTable);
+      document.getElementById("orderStatusFilter").addEventListener("change", renderOrdersTable);
+      document.getElementById("closeOrderModalBtn").addEventListener("click", () => document.getElementById("orderDetailModal").classList.remove("is-open"));
 
       document.getElementById("adminProdSearch").addEventListener("input", renderProductsTable);
       document.getElementById("enqStatusFilter").addEventListener("change", renderEnquiriesTable);
@@ -917,6 +1148,7 @@
           stock_status: document.getElementById("editStock").value,
           price: document.getElementById("editPrice").value === "" ? null : Number(document.getElementById("editPrice").value),
           original_price: document.getElementById("editOrigPrice").value === "" ? null : Number(document.getElementById("editOrigPrice").value),
+          stock_quantity: document.getElementById("editStockQty").value === "" ? null : parseInt(document.getElementById("editStockQty").value, 10),
           description: document.getElementById("editDesc").value.trim(),
           images: adminState.editorImages,
           featured_image: adminState.editorImages[0] || "",
