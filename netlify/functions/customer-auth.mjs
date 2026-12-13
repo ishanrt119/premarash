@@ -161,15 +161,26 @@ export async function handler(event) {
         });
       }
 
-      const userClient = createUserClient(signInData.session.access_token);
-      const { data: customer } = await userClient
-        .from("customers")
-        .upsert(
-          { auth_user_id: signInData.user.id, full_name: fullName, email, phone },
-          { onConflict: "auth_user_id" }
-        )
-        .select("*")
-        .single();
+      const { data: customer, error: customerError } = await adminClient
+      .from("customers")
+      .upsert(
+        {
+          auth_user_id: signInData.user.id,
+          full_name: fullName,
+          email,
+          phone: phone || null
+        },
+        { onConflict: "auth_user_id" }
+      )
+      .select("*")
+      .single();
+
+    if (customerError || !customer) {
+      console.error("Customer profile creation failed:", customerError);
+      return jsonResponse(500, {
+        error: "Your account was created, but your customer profile could not be created. Please sign in again."
+      });
+    }
 
       return jsonResponse(201, {
         ok: true,
@@ -196,25 +207,37 @@ export async function handler(event) {
         return jsonResponse(401, { error: error?.message || "Invalid email or password." });
       }
 
-      const userClient = createUserClient(data.session.access_token);
-      let { data: customer } = await userClient
+      const adminClient = createPrivilegedClient();
+
+      let { data: customer, error: profileError } = await adminClient
         .from("customers")
         .select("*")
         .eq("auth_user_id", data.user.id)
         .maybeSingle();
 
+      if (profileError) throw profileError;
+
       if (!customer) {
         const meta = data.user.user_metadata || {};
-        const { data: created } = await userClient
+
+        const { data: created, error: createError } = await adminClient
           .from("customers")
-          .insert({
-            auth_user_id: data.user.id,
-            full_name: sanitizeText(meta.full_name || data.user.email || "Customer", 140),
-            email: data.user.email,
-            phone: sanitizeText(meta.phone || "", 20)
-          })
+          .upsert(
+            {
+              auth_user_id: data.user.id,
+              full_name: sanitizeText(
+                meta.full_name || data.user.email || "Customer",
+                140
+              ),
+              email: data.user.email,
+              phone: sanitizeText(meta.phone || "", 20) || null
+            },
+            { onConflict: "auth_user_id" }
+          )
           .select("*")
           .single();
+
+        if (createError) throw createError;
         customer = created;
       }
 
