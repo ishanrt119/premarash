@@ -35,7 +35,9 @@ export async function handler(event) {
     return jsonResponse(err.statusCode || 401, { error: err.message });
   }
 
-  const { user, profile, supabase } = adminContext;
+  // const { user, profile, supabase } = adminContext;
+  const { user, profile } = adminContext;
+  const supabase = createPrivilegedClient();
 
   try {
     if (event.httpMethod === "GET") {
