@@ -668,27 +668,47 @@
     }
 
 
+    
     async function loadDashboardData() {
-      const [catalogueData, prodData, enqData, ordData] = await Promise.all([
-        apiFetch("/api/get-products"),
-        apiFetch("/api/manage-products"),
-        apiFetch("/api/manage-enquiries"),
-        apiFetch("/api/manage-orders")
-      ]);
+      try {
+        const [catalogueData, prodData, enqData, ordData] =
+          await Promise.all([
+            apiFetch("/api/get-products"),
+            apiFetch("/api/manage-products"),
+            apiFetch("/api/manage-enquiries"),
+            apiFetch("/api/manage-orders")
+          ]);
 
-      // Categories and occasions come from the public catalogue endpoint.
-      adminState.categories = catalogueData.categories || [];
+        console.log("Catalogue API response:", catalogueData);
 
-      // Products, orders and enquiries come from protected admin endpoints.
-      adminState.products = prodData.products || [];
-      adminState.enquiries = enqData.enquiries || [];
-      adminState.orders = ordData.orders || [];
+        // Support the possible response structures.
+        const categories =
+          catalogueData.categories ||
+          catalogueData.data?.categories ||
+          [];
 
-      renderStats();
-      renderProductsTable();
-      renderOrdersTable();
-      renderEnquiriesTable();
+        adminState.categories = Array.isArray(categories)
+          ? categories
+          : [];
+
+        adminState.products = prodData.products || [];
+        adminState.enquiries = enqData.enquiries || [];
+        adminState.orders = ordData.orders || [];
+
+        console.log("Loaded categories:", adminState.categories);
+
+        renderStats();
+        renderProductsTable();
+        renderOrdersTable();
+        renderEnquiriesTable();
+
+      } catch (err) {
+        console.error("Dashboard loading failed:", err);
+        alert("Dashboard loading failed: " + err.message);
+        throw err;
+      }
     }
+
 
 
     function renderStats() {
@@ -947,7 +967,7 @@
     function openEditor(productId = null) {
       const modal = document.getElementById("productEditorModal");
       const catSel = document.getElementById("editCategory");
-      // catSel.innerHTML = adminState.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+
       catSel.innerHTML = `
         <option value="">Select a category</option>
         ${adminState.categories.map(c => `
@@ -959,9 +979,9 @@
 
       catSel.disabled = adminState.categories.length === 0;
 
-      if (adminState.categories.length === 0) {
+      if (!adminState.categories.length) {
         document.getElementById("editorError").textContent =
-          "No categories found. Please check the catalogue API.";
+          "Categories failed to load. Please refresh the dashboard.";
       }
 
       const p = productId ? adminState.products.find((x) => x.id === productId) : null;
