@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +9,9 @@
   <link rel="icon" type="image/png" href="logo.PNG" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -24,109 +27,343 @@
       --danger: #A03A34;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--cream); color: var(--ink); line-height: 1.5;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
     }
-    button, input, select, textarea { font: inherit; color: inherit; }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
 
     .login-shell {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 1.5rem; background: var(--forest);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--forest);
     }
+
     .login-card {
-      width: 100%; max-width: 420px; background: var(--cream);
-      border: 1px solid var(--gold); padding: 2.25rem;
+      width: 100%;
+      max-width: 420px;
+      background: var(--cream);
+      border: 1px solid var(--gold);
+      padding: 2.25rem;
     }
-    .brand-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; color: var(--forest); letter-spacing: 0.12em; }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      color: var(--forest);
+      letter-spacing: 0.12em;
+    }
 
     .topbar {
-      background: var(--forest); color: var(--cream); border-bottom: 2px solid var(--gold);
-      padding: 0.9rem 1.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      background: var(--forest);
+      color: var(--cream);
+      border-bottom: 2px solid var(--gold);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
-    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
 
-    .main-wrap { max-width: 1320px; margin: 0 auto; padding: 1.75rem 1.5rem 3.5rem; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .main-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+    }
 
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 1rem; margin-bottom: 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
     }
+
     .stat-card {
-      background: #FFFFFF; border: 1px solid var(--border); border-top: 3px solid var(--gold);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
       padding: 1.15rem 1.25rem;
     }
-    .stat-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .stat-value { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.15rem; font-weight: 600; color: var(--forest); margin-top: 0.25rem; }
+
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      color: var(--forest);
+      margin-top: 0.25rem;
+    }
 
     .tabs-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-      gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.85rem; margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.5rem;
     }
-    .tabs { display: flex; gap: 0.6rem; }
+
+    .tabs {
+      display: flex;
+      gap: 0.6rem;
+    }
+
     .tab-btn {
-      padding: 0.55rem 1.15rem; border: 1px solid var(--border); background: #FFFFFF;
-      cursor: pointer; font-size: 0.84rem; font-weight: 500;
+      padding: 0.55rem 1.15rem;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
     }
-    .tab-btn.is-active { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+
+    .tab-btn.is-active {
+      background: var(--forest);
+      color: var(--cream);
+      border-color: var(--forest);
+    }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-      padding: 0.62rem 1.15rem; border: 1px solid transparent; cursor: pointer;
-      font-size: 0.82rem; font-weight: 500; border-radius: 2px; text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.15rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 2px;
+      text-decoration: none;
     }
-    .btn-primary { background: var(--forest); color: var(--cream); }
-    .btn-primary:hover { background: var(--forest-deep); }
-    .btn-outline { background: #FFFFFF; border-color: var(--border); color: var(--ink); }
-    .btn-gold { background: var(--gold); color: var(--forest-deep); }
-    .btn-danger { background: #FFFFFF; border-color: rgba(160, 58, 52, 0.4); color: var(--danger); }
 
-    .field { display: flex; flex-direction: column; gap: 0.32rem; margin-bottom: 0.9rem; }
-    .field label { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+    .btn-primary {
+      background: var(--forest);
+      color: var(--cream);
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-deep);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--forest-deep);
+    }
+
+    .btn-danger {
+      background: #FFFFFF;
+      border-color: rgba(160, 58, 52, 0.4);
+      color: var(--danger);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
     .input {
-      width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border);
-      background: #FFFFFF; border-radius: 2px; font-size: 0.9rem;
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 2px;
+      font-size: 0.9rem;
     }
 
-    .table-wrap { background: #FFFFFF; border: 1px solid var(--border); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
-    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
-    th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--ivory); }
+    .table-wrap {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
 
-    .thumb { width: 48px; height: 52px; object-fit: cover; background: var(--ivory); border: 1px solid var(--border); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--ivory);
+    }
+
+    .thumb {
+      width: 48px;
+      height: 52px;
+      object-fit: cover;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+    }
+
     .badge {
-      display: inline-block; padding: 0.2rem 0.55rem; font-size: 0.7rem; font-weight: 600;
-      border-radius: 2px; background: var(--ivory); color: var(--forest);
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 2px;
+      background: var(--ivory);
+      color: var(--forest);
     }
-    .badge--pending { background: #FFF2D6; color: #7C5808; }
-    .badge--contacted { background: #E3F0E6; color: var(--forest); }
-    .badge--completed { background: #E9E9E9; color: #444; }
+
+    .badge--pending {
+      background: #FFF2D6;
+      color: #7C5808;
+    }
+
+    .badge--contacted {
+      background: #E3F0E6;
+      color: var(--forest);
+    }
+
+    .badge--completed {
+      background: #E9E9E9;
+      color: #444;
+    }
 
     .modal-bg {
-      position: fixed; inset: 0; z-index: 100; background: rgba(39, 55, 42, 0.6);
-      display: none; align-items: center; justify-content: center; padding: 1rem;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(39, 55, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
     }
-    .modal-bg.is-open { display: flex; }
+
+    .modal-bg.is-open {
+      display: flex;
+    }
+
     .modal-box {
-      background: var(--cream); border: 1px solid var(--gold); width: 100%; max-width: 780px;
-      max-height: 92vh; overflow-y: auto; padding: 1.75rem;
+      background: var(--cream);
+      border: 1px solid var(--gold);
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.75rem;
     }
-    .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem 1rem; }
-    .checks-grid { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; font-size: 0.84rem; }
-    .img-chips { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.6rem; }
-    .img-chip { position: relative; width: 74px; height: 80px; border: 1px solid var(--border); }
-    .img-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem 1rem;
+    }
+
+    .checks-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem 0.9rem;
+      font-size: 0.84rem;
+    }
+
+    .img-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.6rem;
+    }
+
+    .img-chip {
+      position: relative;
+      width: 74px;
+      height: 80px;
+      border: 1px solid var(--border);
+    }
+
+    .img-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .img-chip button {
-      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 99px;
-      background: var(--danger); color: #fff; border: none; font-size: 0.7rem; cursor: pointer;
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      font-size: 0.7rem;
+      cursor: pointer;
     }
 
     @media (max-width: 720px) {
-      .form-2col { grid-template-columns: 1fr; }
+      .form-2col {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
   <!-- LOGIN VIEW -->
   <section id="loginView" class="login-shell">
@@ -145,11 +382,13 @@
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" class="input" placeholder="••••••••" required />
         </div>
-        <p id="loginError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.75rem; min-height: 1.2em;"></p>
+        <p id="loginError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.75rem; min-height: 1.2em;">
+        </p>
         <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Sign In</button>
       </form>
       <p style="margin-top: 1.25rem; font-size: 0.78rem; color: var(--muted);">
-        Protected by Supabase Auth + Admin Profile verification. <a href="/" style="text-decoration: underline;">Return to Storefront</a>
+        Protected by Supabase Auth + Admin Profile verification. <a href="/" style="text-decoration: underline;">Return
+          to Storefront</a>
       </p>
     </div>
   </section>
@@ -158,7 +397,8 @@
   <section id="dashboardView" style="display: none;">
     <header class="topbar">
       <div>
-        <strong style="font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; letter-spacing: 0.14em;">PREMARASH ADMIN</strong>
+        <strong style="font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; letter-spacing: 0.14em;">PREMARASH
+          ADMIN</strong>
         <span id="adminIdentity" style="font-size: 0.8rem; opacity: 0.82; margin-left: 0.75rem;"></span>
       </div>
       <div class="topbar-actions">
@@ -178,7 +418,8 @@
           <button type="button" class="tab-btn" data-tab="enquiries">Enquiries &amp; Order Requests</button>
         </div>
         <div id="productsToolbar" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-          <input type="search" id="adminProdSearch" class="input" style="width: 220px;" placeholder="Filter products..." />
+          <input type="search" id="adminProdSearch" class="input" style="width: 220px;"
+            placeholder="Filter products..." />
           <button type="button" class="btn btn-primary" id="newProductBtn">+ Add Product</button>
         </div>
         <div id="enquiriesToolbar" style="display: none; gap: 0.65rem;">
@@ -238,7 +479,8 @@
   <div class="modal-bg" id="productEditorModal">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h2 id="editorTitle" style="font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: var(--forest);">Add Product</h2>
+        <h2 id="editorTitle"
+          style="font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: var(--forest);">Add Product</h2>
         <button type="button" class="btn btn-outline" id="closeEditorBtn">Close</button>
       </div>
 
@@ -255,7 +497,8 @@
           </div>
           <div class="field">
             <label for="editSubcategory">Subcategory</label>
-            <input type="text" id="editSubcategory" class="input" placeholder="e.g., Bangles, Celebration Boxes, Jar Candles" />
+            <input type="text" id="editSubcategory" class="input"
+              placeholder="e.g., Bangles, Celebration Boxes, Jar Candles" />
           </div>
           <div class="field">
             <label for="editStock">Availability</label>
@@ -268,11 +511,13 @@
           </div>
           <div class="field">
             <label for="editPrice">Selling Price (₹)</label>
-            <input type="number" step="0.01" min="0" id="editPrice" class="input" placeholder="Leave blank for Enquire for Price" />
+            <input type="number" step="0.01" min="0" id="editPrice" class="input"
+              placeholder="Leave blank for Enquire for Price" />
           </div>
           <div class="field">
             <label for="editOrigPrice">Original Price (₹, optional)</label>
-            <input type="number" step="0.01" min="0" id="editOrigPrice" class="input" placeholder="Only if genuine discount exists" />
+            <input type="number" step="0.01" min="0" id="editOrigPrice" class="input"
+              placeholder="Only if genuine discount exists" />
           </div>
         </div>
 
@@ -285,7 +530,8 @@
           <label>Upload Images (Supabase Storage) or Add URL</label>
           <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
             <input type="file" id="imageUploadInput" accept="image/jpeg,image/png,image/webp" multiple />
-            <input type="url" id="manualImageUrl" class="input" style="flex: 1; min-width: 210px;" placeholder="Or paste image URL and click Add" />
+            <input type="url" id="manualImageUrl" class="input" style="flex: 1; min-width: 210px;"
+              placeholder="Or paste image URL and click Add" />
             <button type="button" class="btn btn-outline" id="addManualImgBtn">Add URL</button>
           </div>
           <p id="uploadStatus" style="font-size: 0.78rem; color: var(--muted);"></p>
@@ -359,18 +605,26 @@
       }
     }
 
+
     async function loadDashboardData() {
-      const [prodData, enqData] = await Promise.all([
+      const [catalogueData, prodData, enqData] = await Promise.all([
+        apiFetch("/api/get-products"),
         apiFetch("/api/manage-products"),
         apiFetch("/api/manage-enquiries")
       ]);
-      adminState.categories = prodData.categories || [];
+
+      // Categories and occasions come from the public catalogue endpoint.
+      adminState.categories = catalogueData.categories || [];
+
+      // Products and enquiries come from protected admin endpoints.
       adminState.products = prodData.products || [];
       adminState.enquiries = enqData.enquiries || [];
+
       renderStats();
       renderProductsTable();
       renderEnquiriesTable();
     }
+
 
     function renderStats() {
       const total = adminState.products.length;
@@ -470,7 +724,22 @@
     function openEditor(productId = null) {
       const modal = document.getElementById("productEditorModal");
       const catSel = document.getElementById("editCategory");
-      catSel.innerHTML = adminState.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      // catSel.innerHTML = adminState.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      catSel.innerHTML = `
+        <option value="">Select a category</option>
+        ${adminState.categories.map(c => `
+          <option value="${escapeHtml(c.id)}">
+            ${escapeHtml(c.name)}
+          </option>
+        `).join("")}
+      `;
+
+      catSel.disabled = adminState.categories.length === 0;
+
+      if (adminState.categories.length === 0) {
+        document.getElementById("editorError").textContent =
+          "No categories found. Please check the catalogue API.";
+      }
 
       const p = productId ? adminState.products.find((x) => x.id === productId) : null;
       document.getElementById("editorTitle").textContent = p ? `Edit: ${p.name}` : "Add New Product";
@@ -673,5 +942,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>
