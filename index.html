@@ -3252,33 +3252,33 @@
       <form id="customerSignupForm" data-auth-panel="signup" style="display: none;" novalidate>
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regNameInput">Full Name *</label>
-          <input type="text" id="regNameInput" class="form-control" required autocomplete="name" />
+          <!-- <input type="text" id="regNameInput" class="form-control" required autocomplete="name" /> -->
           <input type="text" id="regNameInput" class="form-control" required autocomplete="name"
             placeholder="Your full name" />
           <span class="field-error" id="regNameError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regEmailInput">Email Address *</label>
-          <input type="email" id="regEmailInput" class="form-control" required autocomplete="email" />
+          <!-- <input type="email" id="regEmailInput" class="form-control" required autocomplete="email" /> -->
           <input type="email" id="regEmailInput" class="form-control" required autocomplete="email"
             placeholder="you@example.com" />
           <span class="field-error" id="regEmailError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label" for="regPhoneInput">Mobile Number (10 digits) *</label>
-          <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile" required <label
-            class="form-label" for="regPhoneInput">Mobile Number (Optional)</label>
+          <!-- <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile" required <label
+            class="form-label" for="regPhoneInput">Mobile Number (Optional)</label> -->
           <input type="tel" id="regPhoneInput" class="form-control" placeholder="10-digit Indian mobile (optional)"
             autocomplete="tel" />
           <span class="field-error" id="regPhoneError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.75rem;">
-          <label class="form-label" for="regPassInput">Password *</label>
-          <input type="password" id="regPassInput" class="form-control" required autocomplete="new-password"
+          <!-- <label class="form-label" for="regPassInput">Password *</label> -->
+          <!-- <input type="password" id="regPassInput" class="form-control" required autocomplete="new-password"
             placeholder="Create a strong password" />
           <p style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 0.25rem;">
             Minimum 8 characters with uppercase, lowercase, number, and special character.
-          </p>
+          </p> -->
           <span class="field-error" id="regPassError"></span>
         </div>
         <div class="form-group" style="margin-bottom: 0.9rem;">
@@ -4115,12 +4115,12 @@
       const priceStr = formatINR(p.price);
       const origStr = p.original_price && p.price && Number(p.original_price) > Number(p.price) ? formatINR(p.original_price) : null;
       document.getElementById("modalProdPriceRow").innerHTML = priceStr
-        ? `<span class="product-price" style="font-size:1.35rem;">${escapeHtml(priceStr)}</span>${
-            origStr
-              ? ` <span class="product-price-orig">${escapeHtml(origStr)}</span>`
-              : ""
-          }`
-        : `<span class="product-price product-price--enquire" style="font-size:1.25rem;">Enquire for Price</span>`;
+      ? `<span class="product-price" style="font-size:1.35rem;">${escapeHtml(priceStr)}</span>${
+          origStr
+            ? ` <span class="product-price-orig">${escapeHtml(origStr)}</span>`
+            : ""
+        }`
+      : `<span class="product-price product-price--enquire" style="font-size:1.25rem;">Enquire for Price</span>`;
       document.getElementById("modalProdTags").innerHTML = [...(p.occasion_tags || []), ...(p.recipient_tags || [])]
         .map((t) => `<span style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.55rem;background:var(--ivory);border:1px solid var(--gold-hairline);color:var(--forest);">${escapeHtml(t)}</span>`)
         .join("");
