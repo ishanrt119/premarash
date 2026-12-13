@@ -4115,9 +4115,12 @@
       const priceStr = formatINR(p.price);
       const origStr = p.original_price && p.price && Number(p.original_price) > Number(p.price) ? formatINR(p.original_price) : null;
       document.getElementById("modalProdPriceRow").innerHTML = priceStr
-        ? `<span class="product-price" style="font-size:1.35rem;">escapeHtml(priceStr)</span>{origStr ? ` < span class="product-price-orig" > ${ escapeHtml(origStr) }</span > ` : ""}`
+        ? `<span class="product-price" style="font-size:1.35rem;">${escapeHtml(priceStr)}</span>${
+            origStr
+              ? ` <span class="product-price-orig">${escapeHtml(origStr)}</span>`
+              : ""
+          }`
         : `<span class="product-price product-price--enquire" style="font-size:1.25rem;">Enquire for Price</span>`;
-
       document.getElementById("modalProdTags").innerHTML = [...(p.occasion_tags || []), ...(p.recipient_tags || [])]
         .map((t) => `<span style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.55rem;background:var(--ivory);border:1px solid var(--gold-hairline);color:var(--forest);">${escapeHtml(t)}</span>`)
         .join("");
@@ -4440,8 +4443,7 @@
           <div>
             <strong>${escapeHtml(a.full_name)}</strong> ${a.is_default ? '<span class="status-pill status-pill--paid" style="margin-left:0.4rem;">Default</span>' : ""}
             <div style="font-size:0.86rem;color:var(--ink-muted);margin-top:0.2rem;">
-              ${escapeHtml(a.house_flat)}, escapeHtml(a.streetarea){a.landmark ? `, ${ escapeHtml(a.landmark)
-    } ` : ""}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}
+            ${escapeHtml(a.house_flat)}, ${escapeHtml(a.street_area)}${a.landmark ? `, ${escapeHtml(a.landmark)}` : ""} ${escapeHtml(a.city)}, ${escapeHtml(a.state)} — ${escapeHtml(a.pin_code)}
             </div>
             <div style="font-size:0.82rem;color:var(--forest);margin-top:0.15rem;">Phone: ${escapeHtml(a.phone)}</div>
           </div>
@@ -4782,17 +4784,29 @@
 
       // Customer Registration
       // Customer Registration (Immediate login — no email verification required)
+
       function validateCustomerPassword(password) {
-        if (typeof password !== "string" || password.length < 8) return "Password must be at least 8 characters long.";
-        if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter.";
-        if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter.";
-        if (!/[0-9]/.test(password)) return "Password must contain at least one number.";
-        if (!/[^A-Za-z0-9]/.test(password)) return "Password must contain at least one special character.";
+        if (typeof password !== "string" || password.length < 8) {
+          return "Password must be at least 8 characters long.";
+        }
+        if (!/[A-Z]/.test(password)) {
+          return "Password must contain at least one uppercase letter.";
+        }
+        if (!/[a-z]/.test(password)) {
+          return "Password must contain at least one lowercase letter.";
+        }
+        if (!/[0-9]/.test(password)) {
+          return "Password must contain at least one number.";
+        }
+        if (!/[^A-Za-z0-9]/.test(password)) {
+          return "Password must contain at least one special character.";
+        }
         return "";
       }
 
       document.getElementById("customerSignupForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+
         const msg = document.getElementById("signupFormMsg");
         const btn = document.getElementById("signupSubmitBtn");
         const nameEl = document.getElementById("regNameInput");
@@ -4817,49 +4831,62 @@
           });
         };
 
-        const setFieldError = (fieldKey, text) => {
+        const setFieldError = (fieldKey, errorText) => {
           const pair = fieldMap[fieldKey];
           if (!pair) return;
+
           const [inputEl, errId] = pair;
           inputEl?.classList.add("is-invalid");
+
           const errEl = document.getElementById(errId);
-          if (errEl) errEl.textContent = text;
+          if (errEl) errEl.textContent = errorText;
         };
 
         clearFieldErrors();
-        msg.style.color = "#A03A34";
         msg.textContent = "";
+        msg.style.color = "#A03A34";
 
         const fullName = nameEl.value.trim();
         const email = emailEl.value.trim().toLowerCase();
         const rawPhone = phoneEl.value.trim();
         const password = passEl.value;
         const confirmPassword = confirmEl.value;
+
         nameEl.value = fullName;
         emailEl.value = email;
 
         let firstInvalid = null;
-        if (!fullName || fullName.length < 2) {
+
+        if (fullName.length < 2) {
           setFieldError("full_name", "Please enter your full name (minimum 2 characters).");
           firstInvalid = firstInvalid || nameEl;
         }
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           setFieldError("email", "Please enter a valid email address.");
           firstInvalid = firstInvalid || emailEl;
         }
+
         if (rawPhone) {
           const digits = rawPhone.replace(/\D/g, "");
-          const ten = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 11 && digits.startsWith("0") ? digits.slice(1) : digits;
+          const ten = digits.length === 12 && digits.startsWith("91")
+            ? digits.slice(2)
+            : digits.length === 11 && digits.startsWith("0")
+              ? digits.slice(1)
+              : digits;
+
           if (!/^[6-9][0-9]{9}$/.test(ten)) {
             setFieldError("phone", "Please enter a valid 10-digit Indian mobile number.");
             firstInvalid = firstInvalid || phoneEl;
           }
         }
-        const pwdErr = validateCustomerPassword(password);
-        if (pwdErr) {
-          setFieldError("password", pwdErr);
+
+        const passwordError = validateCustomerPassword(password);
+        if (passwordError) {
+          setFieldError("password", passwordError);
           firstInvalid = firstInvalid || passEl;
         }
+
         if (!confirmPassword) {
           setFieldError("confirm_password", "Please confirm your password.");
           firstInvalid = firstInvalid || confirmEl;
@@ -4875,16 +4902,12 @@
 
         btn.disabled = true;
         btn.textContent = "Creating Account...";
+
         try {
           const data = await customerApiFetch(SITE_CONFIG.api.customerAuth, {
             method: "POST",
             body: JSON.stringify({
               action: "signup",
-              full_name: document.getElementById("regNameInput").value.trim(),
-              email: document.getElementById("regEmailInput").value.trim(),
-              phone: document.getElementById("regPhoneInput").value.trim(),
-              password: document.getElementById("regPassInput").value,
-              redirect_to: window.location.origin + window.location.pathname
               full_name: fullName,
               email,
               phone: rawPhone,
@@ -4892,41 +4915,43 @@
               confirm_password: confirmPassword
             })
           });
-          if (data.requires_verification) {
-            msg.style.color = "var(--forest)";
-            msg.textContent = data.message;
 
-            saveAuthSession(data);
-            e.target.reset();
-            msg.style.color = "var(--forest)";
-            msg.textContent = data.message || "Account created successfully! Welcome to PREMARASH.";
-            showToast(data.message || "Account created successfully! Welcome to PREMARASH.");
-            closeModal("authModal");
-            if (state.pendingCheckoutAfterAuth) {
-              state.pendingCheckoutAfterAuth = false;
-              await startCheckout();
-            }
-          } catch (err) {
-            if (err.field) {
-              setFieldError(err.field, err.message);
-              fieldMap[err.field]?.[0]?.focus();
-            } else {
-              saveAuthSession(data);
-              closeModal("authModal");
-              showToast("Account created!");
-              if (state.pendingCheckoutAfterAuth) {
-                state.pendingCheckoutAfterAuth = false;
-                await startCheckout();
-              }
-              msg.textContent = err.message || "Unable to register right now. Please try again.";
-            }
-          } catch (err) {
-            msg.textContent = err.message;
-          } finally {
-            btn.disabled = false;
-            btn.textContent = "Create Account";
+          // Supabase should return a session when email confirmation is disabled.
+          if (!data.access_token) {
+            throw new Error(
+              data.message ||
+              "Account created, but no login session was returned. Check the Supabase email confirmation setting and signup backend."
+            );
           }
-        });
+
+          saveAuthSession(data);
+          e.target.reset();
+
+          msg.style.color = "var(--forest)";
+          msg.textContent = "Account created successfully! Welcome to PREMARASH.";
+
+          closeModal("authModal");
+          showToast("Account created successfully! Welcome to PREMARASH.");
+
+          if (state.pendingCheckoutAfterAuth) {
+            state.pendingCheckoutAfterAuth = false;
+            await startCheckout();
+          }
+
+        } catch (err) {
+          if (err.field) {
+            setFieldError(err.field, err.message);
+            fieldMap[err.field]?.[0]?.focus();
+          } else {
+            msg.style.color = "#A03A34";
+            msg.textContent = err.message || "Unable to register right now. Please try again.";
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create Account";
+        }
+      });
+
 
       // Forgot Password
       document.getElementById("customerForgotForm")?.addEventListener("submit", async (e) => {
